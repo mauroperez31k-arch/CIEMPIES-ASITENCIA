@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ciempiés - Asistencia QR</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f7;
+      margin: 0;
+      padding: 20px;
+      color: #263238;
+    }
+    .contenedor {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 22px;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px #0002;
+    }
+    h1 { text-align: center; color: #176b50; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    select, input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin-top: 7px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    select, input { border: 1px solid #bbb; }
+    button {
+      border: 0;
+      background: #176b50;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secundario { background: #455a64; }
+    #lector { margin-top: 18px; }
+    #mensaje {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #eef3f3;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <h1>CIEMPIÉS</h1>
+    <p style="text-align:center">Sistema de asistencia QR</p>
+
+    <label>Profesional responsable</label>
+    <select id="profesional">
+      <option value="">Seleccionar profesional</option>
+      <option>Mauricio Nova</option>
+      <option>Yeimy Rodríguez</option>
+      <option>Steven Herrera</option>
+      <option>Karen Moreno</option>
+    </select>
+
+    <label>Tipo de registro</label>
+    <select id="tipo">
+      <option value="ENTRADA">ENTRADA</option>
+      <option value="SALIDA">SALIDA</option>
+    </select>
+
+    <button onclick="iniciarCamara()">ABRIR CÁMARA QR</button>
+    <button class="secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
+
+    <div id="lector"></div>
+
+    <label>Registrar código manualmente</label>
+    <input id="codigo" placeholder="Ejemplo: MAO 01">
+    <button onclick="registrarManual()">REGISTRAR CÓDIGO</button>
+
+    <div id="mensaje">Sistema listo. Selecciona el profesional responsable.</div>
+  </div>
+
+<script>
+const URL_APPS_SCRIPT =
+"https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec";
+
+let escaner = null;
+let procesando = false;
+
+function mostrarMensaje(texto) {
+  document.getElementById("mensaje").textContent = texto;
+}
+
+function iniciarCamara() {
+  if (!document.getElementById("profesional").value) {
+    mostrarMensaje("Primero selecciona el profesional responsable.");
+    return;
+  }
+
+  if (!escaner) {
+    escaner = new Html5Qrcode("lector");
+  }
+
+  escaner.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 250, height: 250 } },
+    codigo => {
+      if (!procesando) {
+        procesando = true;
+        detenerCamara();
+        enviarRegistro(codigo);
+      }
+    },
+    () => {}
+  ).catch(error => {
+    mostrarMensaje("No se pudo abrir la cámara: " + error);
+  });
+}
+
+function detenerCamara() {
+  if (escaner && escaner.isScanning) {
+    escaner.stop().catch(() => {});
+  }
+}
+
+function registrarManual() {
+  const codigo = document.getElementById("codigo").value.trim();
+  if (!codigo) {
+    mostrarMensaje("Escribe el código del niño.");
+    return;
+  }
+  enviarRegistro(codigo);
+}
+
+function enviarRegistro(codigo) {
+  const tipo = document.getElementById("tipo").value;
+  const profesional = document.getElementById("profesional").value;
+
+  if (!profesional) {
+    procesando = false;
+    mostrarMensaje("Selecciona el profesional responsable.");
+    return;
+  }
+
+  mostrarMensaje("Registrando asistencia...");
+
+  const callback = "respuestaCiempiés";
+  const parametros = new URLSearchParams({
+    accion: "registrar",
+    codigo: codigo,
+    tipo: tipo,
+    profesional: profesional,
+    callback: callback
+  });
+
+  window[callback] = function(respuesta) {
+    mostrarMensaje(
+      respuesta.correcto
+        ? "¡REGISTRO EXITOSO!\n" +
+          respuesta.nombre + "\n" +
+          respuesta.codigo + "\n" +
+          respuesta.tipo + "\n" +
+          respuesta.fecha + " - " + respuesta.hora
+        : "No se pudo registrar: " + respuesta.error
+    );
+
+    document.getElementById("codigo").value = "";
+    procesando = false;
+    delete window[callback];
+  };
+
+  const script = document.createElement("script");
+  script.src = URL_APPS_SCRIPT + "?" + parametros.toString();
+  script.onerror = function() {
+    mostrarMensaje("No se pudo conectar con el sistema de asistencia.");
+    procesando = false;
+    delete window[callback];
+    script.remove();
+  };
+  script.onload = function() {
+    script.remove();
+  };
+  document.body.appendChild(script);
+}
+</script>
+</body>
+</html>
