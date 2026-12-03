@@ -79,7 +79,7 @@ SALIDA 542
 
 <div id="lector"><video id="video" playsinline muted></video></div>
 <button id="abrirCamara" class="accion" type="button" onclick="abrirCamara()">📷 ABRIR CÁMARA</button>
-<button id="cerrarCamara" class="accion secundario" type="button" onclick="cerrarCamara()" disabled>✖ CERRAR CÁMARA</button>
+<button id="cerrarCamara" class="accion secundario" type="button" onclick="cerrarCamara()" disabled>✖️ CERRAR CÁMARA</button>
 <div id="estadoCamara" class="estado">Cámara apagada</div>
 
 <div class="manual">
@@ -125,15 +125,40 @@ function hablar(texto) {
   if (!("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
-    const voz = new SpeechSynthesisUtterance(texto);
-    voz.lang = "es-CO";
-    voz.rate = 0.95;
-    voz.pitch = 1.12;
-    const voces = window.speechSynthesis.getVoices();
-    const vozEspanol = voces.find(v => /es[-_]CO/i.test(v.lang)) ||
-                       voces.find(v => /^es/i.test(v.lang));
-    if (vozEspanol) voz.voice = vozEspanol;
-    window.speechSynthesis.speak(voz);
+
+    const reproducir = () => {
+      const voces = window.speechSynthesis.getVoices();
+      const vocesEspanol = voces.filter(v => /^es([_-]|$)/i.test(v.lang));
+
+      // Prioriza español de Colombia; si no está instalado, busca una voz
+      // española de Google y después cualquier otra voz en español.
+      const vozElegida =
+        vocesEspanol.find(v => /es[-_]CO/i.test(v.lang)) ||
+        vocesEspanol.find(v => /google/i.test(v.name) && /female|mujer|femenina/i.test(v.name)) ||
+        vocesEspanol.find(v => /google/i.test(v.name)) ||
+        vocesEspanol.find(v => /female|mujer|femenina/i.test(v.name)) ||
+        vocesEspanol[0];
+
+      const lectura = new SpeechSynthesisUtterance(texto);
+      lectura.lang = vozElegida ? vozElegida.lang : "es-CO";
+      if (vozElegida) lectura.voice = vozElegida;
+      lectura.rate = 0.88;
+      lectura.pitch = 1.08;
+      lectura.volume = 1;
+      window.speechSynthesis.speak(lectura);
+    };
+
+    // En algunos teléfonos Android las voces tardan un instante en cargarse.
+    const vocesDisponibles = window.speechSynthesis.getVoices();
+    if (vocesDisponibles.length) {
+      reproducir();
+    } else {
+      window.speechSynthesis.onvoiceschanged = function() {
+        window.speechSynthesis.onvoiceschanged = null;
+        reproducir();
+      };
+      setTimeout(reproducir, 900);
+    }
   } catch (e) {}
 }
 
@@ -275,8 +300,8 @@ function enviarRegistro(codigo) {
     }
     if (respuesta.correcto) {
       const nombre = respuesta.nombre || codigo;
-      const accion = tipoRegistro === "ENTRADA" ? "Entrada registrada" : "Salida registrada";
-      mostrarMensaje("✅ " + accion + "\n" + nombre, "exito");
+      const accion = tipoRegistro === "ENTRADA" ? "Entrada registrada para" : "Salida registrada para";
+      mostrarMensaje("✅ " + (tipoRegistro === "ENTRADA" ? "ENTRADA REGISTRADA" : "SALIDA REGISTRADA") + "\n" + nombre, "exito");
       hablar(accion + ". " + nombre);
     } else if (respuesta.duplicado) {
       mostrarMensaje("⚠️ REGISTRO DUPLICADO\n" + (respuesta.nombre || codigo) + "\nEste registro ya estaba guardado.", "duplicado");
