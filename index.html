@@ -34,6 +34,7 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 <div class="contenedor">
 <h1>🐛 CIEMPIÉS</h1>
 <div class="subtitulo">Sistema de asistencia QR</div>
+
 <label for="profesional">Profesional responsable</label>
 <select id="profesional">
 <option value="">Selecciona el profesional</option>
@@ -48,6 +49,7 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 <option value="PRUEBAS">MODO DE PRUEBAS (permite repetir)</option>
 <option value="OFICIAL">MODO OFICIAL (controla duplicados)</option>
 </select>
+
 <label>Tipo de registro</label>
 <div class="botones">
 <button id="btnEntrada" class="ruta entrada seleccionada" onclick="seleccionarTipo('ENTRADA')">
@@ -69,165 +71,6 @@ ENTRADA 541
 SALIDA 542
 </button>
 </div>
+
 <div id="lector"><video id="video" playsinline></video></div>
-<button class="accion" onclick="iniciarCamara()">ABRIR CÁMARA QR</button>
-<button class="accion secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
-
-<label for="codigo">Registro manual (si es necesario)</label>
-<input id="codigo" placeholder="Ejemplo: MAO 01">
-<button class="accion" onclick="registrarManual()">REGISTRAR CÓDIGO</button>
-<div id="mensaje">Selecciona el profesional y el tipo de registro.</div>
-<div class="nota">Sistema de asistencia Ciempiés · 2026</div>
-</div>
-
-<script>
-const URL_APPS_SCRIPT='https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec';
-
-let lectorQR=null;
-let controlesCamara=null;
-let tipoActual='ENTRADA';
-let procesando=false;
-let ultimoCodigo='';
-let ultimoTiempo=0;
-let contextoAudio=null;
-function mostrarMensaje(texto,estado='normal'){
-  const caja=document.getElementById('mensaje');
-  caja.textContent=texto;
-  caja.className=estado;
-}
-function seleccionarTipo(tipo){
-  tipoActual=tipo;
-  document.getElementById('btnEntrada').classList.toggle('seleccionada',tipo==='ENTRADA');
-  document.getElementById('btnSalida').classList.toggle('seleccionada',tipo==='SALIDA');
-  mostrarMensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
-}
-function sonido(tipo){
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)return;
-    if(!contextoAudio)contextoAudio=new AC();
-    if(contextoAudio.state==='suspended')contextoAudio.resume();
-    const ahora=contextoAudio.currentTime;
-    const frecuencias=tipo==='exito'?[660,880]:(tipo==='duplicado'?[440,330]:[220,180]);
-    frecuencias.forEach((frecuencia,i)=>{
-      const oscilador=contextoAudio.createOscillator();
-      const volumen=contextoAudio.createGain();
-      oscilador.type='sine';oscilador.frequency.value=frecuencia;
-      volumen.gain.setValueAtTime(0.0001,ahora+i*0.18);
-      volumen.gain.exponentialRampToValueAtTime(0.16,ahora+i*0.18+0.025);
-      volumen.gain.exponentialRampToValueAtTime(0.0001,ahora+i*0.18+0.15);
-      oscilador.connect(volumen);volumen.connect(contextoAudio.destination);
-      oscilador.start(ahora+i*0.18);oscilador.stop(ahora+i*0.18+0.16);
-    });
-  }catch(e){console.log('Audio no disponible',e);}
-}
-function hablar(texto){
-  if(!('speechSynthesis' in window))return;
-  window.speechSynthesis.cancel();
-  const voz=new SpeechSynthesisUtterance(texto);
-  voz.lang='es-CO';voz.rate=0.95;voz.pitch=1.12;voz.volume=1;
-  const voces=window.speechSynthesis.getVoices();
-  const esp=voces.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));
-  const preferida=esp.find(v=>/female|mujer|paulina|monica|helena|lucia|sabina/i.test(v.name));
-  if(preferida)voz.voice=preferida;else if(esp.length)voz.voice=esp[0];
-  window.speechSynthesis.speak(voz);
-}
-async function iniciarCamara(){
-  if(!document.getElementById('profesional').value){
-    mostrarMensaje('Primero selecciona el profesional responsable.','error');sonido('error');return;
-  }
-  if(typeof ZXingBrowser==='undefined'){
-    mostrarMensaje('No se pudo cargar ZXing. Revisa la conexión.','error');sonido('error');return;
-  }
-  if(controlesCamara){mostrarMensaje('La cámara ya está funcionando.');return;}
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(AC){if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')await contextoAudio.resume();}
-    mostrarMensaje('Buscando la cámara...');
-    lectorQR=new ZXingBrowser.BrowserQRCodeReader();
-    // Reduce la pausa entre intentos de lectura para detectar el QR más rápido.
-    lectorQR.timeBetweenDecodingAttempts=150;
-    const dispositivos=await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
-    if(!dispositivos.length)throw new Error('No se encontró ninguna cámara disponible.');
-    const trasera=dispositivos.find(d=>/back|rear|environment|trasera|posterior/i.test(d.label));
-    const dispositivo=trasera||dispositivos[dispositivos.length-1];
-    controlesCamara=await lectorQR.decodeFromVideoDevice(dispositivo.deviceId,document.getElementById('video'),(resultado,error)=>{
-      if(resultado&&!procesando){
-        const codigo=resultado.getText();
-        const ahora=Date.now();
-        if(codigo===ultimoCodigo&&ahora-ultimoTiempo<1800)return;
-        ultimoCodigo=codigo;ultimoTiempo=ahora;
-        enviarRegistro(codigo);
-      }
-    });
-    mostrarMensaje('Cámara activa. Apunta al código QR del niño.');
-  }catch(error){
-    controlesCamara=null;mostrarMensaje('No se pudo iniciar el lector: '+error.message,'error');sonido('error');
-  }
-}
-function detenerCamara(){
-  if(controlesCamara){controlesCamara.stop();controlesCamara=null;}
-  const video=document.getElementById('video');
-  if(video.srcObject){video.srcObject.getTracks().forEach(p=>p.stop());video.srcObject=null;}
-  mostrarMensaje('Cámara cerrada.');
-}
-function registrarManual(){
-  const codigo=document.getElementById('codigo').value.trim();
-  if(!codigo){mostrarMensaje('Escribe el código del niño.','error');sonido('error');return;}
-  enviarRegistro(codigo);
-}
-function enviarRegistro(codigo){
-  if(procesando)return;
-  const profesional=document.getElementById('profesional').value;
-  if(!profesional){mostrarMensaje('Selecciona el profesional responsable.','error');sonido('error');return;}
-  procesando=true;
-  mostrarMensaje('Registrando asistencia de '+codigo+'...');
-  const callback='respuestaCiemPies'+Date.now();
-  const parametros=new URLSearchParams({
-    accion:'registrar',
-    codigo:codigo,
-    tipo:tipoActual,
-    profesional:profesional,
-    modo:document.getElementById('modo').value,
-    callback:callback
-  });
-  const script=document.createElement('script');
-  script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
-  let terminado=false;
-  function limpiar(){
-    if(terminado)return;
-    terminado=true;procesando=false;
-    delete window[callback];script.remove();
-  }
-  window[callback]=function(respuesta){
-    if(respuesta&&respuesta.correcto){
-      mostrarMensaje('¡REGISTRO EXITOSO! ✓\n'+respuesta.nombre+'\n'+respuesta.codigo+'\n'+(respuesta.tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542')+'\n'+(respuesta.hora||''),'exito');
-      sonido('exito');
-      hablar('¡'+respuesta.nombre+' está registrado!');
-      document.getElementById('codigo').value='';
-    }else if(respuesta&&respuesta.duplicado){
-      mostrarMensaje('¡ATENCIÓN! REGISTRO DUPLICADO\n'+(respuesta.nombre||codigo)+'\n'+(respuesta.error||'Este registro ya existe.'),'duplicado');
-      sonido('duplicado');
-      hablar('¡Atención! '+(respuesta.nombre||'Este niño')+' ya tiene registrada la '+(tipoActual==='ENTRADA'?'entrada':'salida')+'.');
-    }else{
-      const error=respuesta&&respuesta.error?respuesta.error:'Respuesta no válida.';
-      mostrarMensaje('NO SE PUDO REGISTRAR\n'+error,'error');
-      sonido('error');hablar('Atención. '+error);
-    }
-    limpiar();
-  };
-  script.onerror=function(){
-    mostrarMensaje('Error de conexión con Google Apps Script.','error');
-    sonido('error');limpiar();
-  };
-  document.body.appendChild(script);
-  setTimeout(()=>{
-    if(!terminado){
-      mostrarMensaje('La solicitud tardó demasiado. Comprueba tu conexión e inténtalo nuevamente.','error');
-      sonido('error');limpiar();
-    }
-  },15000);
-}
-</script>
-</body>
-</html>
+<button class="accion"
