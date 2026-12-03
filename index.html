@@ -9,30 +9,21 @@
 *{box-sizing:border-box}
 body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#eff5f0;color:#26382d}
 .contenedor{max-width:480px;margin:auto;background:white;padding:20px;border-radius:20px;box-shadow:0 4px 18px #00000012}
-h1{text-align:center;color:#247642;margin:5px 0}
-.subtitulo{text-align:center;color:#728078;margin-bottom:22px}
+h1{text-align:center;color:#247642;margin:5px 0}.subtitulo{text-align:center;color:#728078;margin-bottom:22px}
 label{display:block;font-weight:bold;margin:16px 0 7px}
 select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px;font-size:16px;background:white}
 .botones{display:flex;gap:12px;margin:18px 0}
-.ruta{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:12px 4px;border:0;border-radius:13px;color:white;font-size:14px;font-weight:bold;white-space:nowrap;cursor:pointer}
-.entrada{background:#24954c}
-.salida{background:#2879cf}
-.ruta.seleccionada{outline:3px solid #344d3b;outline-offset:2px}
-.gusano{width:35px;height:35px;flex-shrink:0}
+.ruta{flex:1;padding:13px 5px;border:0;border-radius:13px;color:white;font-size:14px;font-weight:bold;cursor:pointer}
+.entrada{background:#24954c}.salida{background:#2879cf}.ruta.seleccionada{outline:3px solid #344d3b;outline-offset:2px}
 .accion{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#267844;color:white;font-size:16px;font-weight:bold;cursor:pointer}
 .secundario{background:#69776e}
-.accion:disabled{opacity:.55;cursor:not-allowed}
-#lector{width:100%;overflow:hidden;border-radius:12px;background:#17231b;margin-top:15px;min-height:210px;display:flex;align-items:center;justify-content:center}
+#lector{width:100%;overflow:hidden;border-radius:12px;background:#17231b;margin-top:15px}
 #video{width:100%;display:block;max-height:360px;object-fit:cover}
 #mensaje{margin-top:16px;padding:18px;border-radius:12px;background:#edf5ee;text-align:center;white-space:pre-line;overflow-wrap:anywhere;font-size:20px;font-weight:bold;line-height:1.5;min-height:75px}
-#mensaje.exito{background:#d8f5df;color:#17652e}
-#mensaje.duplicado{background:#fff0c9;color:#815600}
-#mensaje.error{background:#ffe0e0;color:#9b2020}
+#mensaje.exito{background:#d8f5df;color:#17652e}#mensaje.duplicado{background:#fff0c9;color:#815600}#mensaje.error{background:#ffe0e0;color:#9b2020}
 .nota{text-align:center;color:#829087;font-size:12px;margin-top:17px}
-.estado{text-align:center;font-size:14px;color:#53665a;margin-top:10px;min-height:20px}
-.manual{display:flex;gap:8px;margin-top:12px}
-.manual input{min-width:0}
-.manual button{width:auto;white-space:nowrap;margin:0;padding:12px}
+.safari{display:none;padding:12px;background:#f0f7f1;border-radius:12px;margin-top:12px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 </head>
 <body>
@@ -43,10 +34,8 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 <label for="profesional">Profesional responsable</label>
 <select id="profesional">
 <option value="">Selecciona el profesional</option>
-<option>Mauricio Nova</option>
-<option>Yeimy Rodríguez</option>
-<option>Steven Herrera</option>
-<option>Karen Moreno</option>
+<option>Mauricio Nova</option><option>Yeimy Rodríguez</option>
+<option>Steven Herrera</option><option>Karen Moreno</option>
 </select>
 
 <label for="modo">Modo de funcionamiento</label>
@@ -55,284 +44,133 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 <option value="OFICIAL">MODO OFICIAL (controla duplicados)</option>
 </select>
 
-<label>Tipo de registro</label>
+<label for="tipoRegistro">Tipo de registro</label>
+<select id="tipoRegistro" onchange="cambiarModalidad()">
+<option value="NORMAL">REGISTRO NORMAL</option>
+<option value="SAFARI">SAFARI</option>
+</select>
+
+<div id="normal">
 <div class="botones">
-<button id="btnEntrada" class="ruta entrada seleccionada" type="button" onclick="seleccionarTipo('ENTRADA')">
-<svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="9" cy="30" r="8" fill="#b9edb8"/><circle cx="19" cy="29" r="9" fill="#a8e7a7"/><circle cx="29" cy="28" r="10" fill="#91dc91"/><circle cx="37" cy="20" r="10" fill="#b8efb2"/>
-<circle cx="34" cy="17" r="1.7" fill="#24452a"/><circle cx="41" cy="17" r="1.7" fill="#24452a"/>
-<path d="M35 23 Q38 26 41 23" fill="none" stroke="#24452a" stroke-width="1.5" stroke-linecap="round"/>
-</svg>
-ENTRADA 541
-</button>
-<button id="btnSalida" class="ruta salida" type="button" onclick="seleccionarTipo('SALIDA')">
-<svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-<path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="9" cy="30" r="8" fill="#c6e5ff"/><circle cx="19" cy="29" r="9" fill="#b4dcff"/><circle cx="29" cy="28" r="10" fill="#9dcefa"/><circle cx="37" cy="20" r="10" fill="#c9e6ff"/>
-<circle cx="34" cy="17" r="1.7" fill="#24415e"/><circle cx="41" cy="17" r="1.7" fill="#24415e"/>
-<path d="M35 23 Q38 26 41 23" fill="none" stroke="#24415e" stroke-width="1.5" stroke-linecap="round"/>
-</svg>
-SALIDA 542
-</button>
+<button id="btnEntrada" class="ruta entrada seleccionada" onclick="seleccionarTipo('ENTRADA')">ENTRADA 541</button>
+<button id="btnSalida" class="ruta salida" onclick="seleccionarTipo('SALIDA')">SALIDA 542</button>
+</div>
 </div>
 
-<div id="lector"><video id="video" playsinline muted></video></div>
-<button id="abrirCamara" class="accion" type="button" onclick="abrirCamara()">📷 ABRIR CÁMARA</button>
-<button id="cerrarCamara" class="accion secundario" type="button" onclick="cerrarCamara()" disabled>✖️ CERRAR CÁMARA</button>
-<div id="estadoCamara" class="estado">Cámara apagada</div>
-
-<div class="manual">
-<input id="codigoManual" type="text" placeholder="O escribe el código (ej. MAO 01)" autocomplete="off">
-<button class="accion" type="button" onclick="registrarManual()">REGISTRAR</button>
+<div id="safari" class="safari">
+<strong>Configuración del SAFARI</strong>
+<div class="dos">
+<div>
+<label for="viajes541">541 · Ida al colegio</label>
+<select id="viajes541"><option value="1">1 viaje</option><option value="2">2 viajes</option></select>
+</div>
+<div>
+<label for="viajes542">542 · Regreso a casa</label>
+<select id="viajes542"><option value="1">1 viaje</option><option value="2">2 viajes</option></select>
+</div>
+</div>
 </div>
 
-<div id="mensaje">Selecciona el profesional y abre la cámara para comenzar.</div>
-<div class="nota">Sistema de asistencia Ciempiés</div>
+<div id="lector"><video id="video" playsinline></video></div>
+<button class="accion" onclick="iniciarCamara()">ABRIR CÁMARA QR</button>
+<button class="accion secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
+
+<label for="codigo">Registro manual (si es necesario)</label>
+<input id="codigo" placeholder="Ejemplo: MAO 01">
+<button class="accion" onclick="registrarManual()">REGISTRAR CÓDIGO</button>
+<div id="mensaje">Selecciona el profesional y el tipo de registro.</div>
+<div class="nota">Sistema de asistencia Ciempiés · 2026</div>
 </div>
 
 <script>
-const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec";
+const URL_APPS_SCRIPT='https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec';
+let lectorQR=null, controlesCamara=null, tipoActual='ENTRADA', procesando=false, ultimoCodigo='', ultimoTiempo=0, contextoAudio=null;
 
-let tipoRegistro = "ENTRADA";
-let lectorQR = null;
-let controlesCamara = null;
-let camaraActiva = false;
-let procesando = false;
-let ultimoCodigo = "";
-let ultimoTiempo = 0;
-let secuenciaJSONP = 0;
-
-const video = document.getElementById("video");
-const mensaje = document.getElementById("mensaje");
-const estadoCamara = document.getElementById("estadoCamara");
-const botonAbrir = document.getElementById("abrirCamara");
-const botonCerrar = document.getElementById("cerrarCamara");
-
-function seleccionarTipo(tipo) {
-  tipoRegistro = tipo;
-  document.getElementById("btnEntrada").classList.toggle("seleccionada", tipo === "ENTRADA");
-  document.getElementById("btnSalida").classList.toggle("seleccionada", tipo === "SALIDA");
-  mostrarMensaje("Registro seleccionado: " + tipo, "");
+function mostrarMensaje(texto,estado='normal'){
+ const caja=document.getElementById('mensaje');caja.textContent=texto;caja.className=estado;
 }
-
-function mostrarMensaje(texto, clase) {
-  mensaje.className = clase || "";
-  mensaje.textContent = texto;
+function cambiarModalidad(){
+ const safari=document.getElementById('tipoRegistro').value==='SAFARI';
+ document.getElementById('normal').style.display=safari?'none':'block';
+ document.getElementById('safari').style.display=safari?'block':'none';
+ mostrarMensaje(safari?'Modo SAFARI seleccionado. Configura los viajes 541 y 542.':'Modo de registro normal seleccionado.');
 }
-
-function hablar(texto) {
-  if (!("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-
-    const reproducir = () => {
-      const voces = window.speechSynthesis.getVoices();
-      const vocesEspanol = voces.filter(v => /^es([_-]|$)/i.test(v.lang));
-
-      // Prioriza español de Colombia; si no está instalado, busca una voz
-      // española de Google y después cualquier otra voz en español.
-      const vozElegida =
-        vocesEspanol.find(v => /es[-_]CO/i.test(v.lang)) ||
-        vocesEspanol.find(v => /google/i.test(v.name) && /female|mujer|femenina/i.test(v.name)) ||
-        vocesEspanol.find(v => /google/i.test(v.name)) ||
-        vocesEspanol.find(v => /female|mujer|femenina/i.test(v.name)) ||
-        vocesEspanol[0];
-
-      const lectura = new SpeechSynthesisUtterance(texto);
-      lectura.lang = vozElegida ? vozElegida.lang : "es-CO";
-      if (vozElegida) lectura.voice = vozElegida;
-      lectura.rate = 0.88;
-      lectura.pitch = 1.08;
-      lectura.volume = 1;
-      window.speechSynthesis.speak(lectura);
-    };
-
-    // En algunos teléfonos Android las voces tardan un instante en cargarse.
-    const vocesDisponibles = window.speechSynthesis.getVoices();
-    if (vocesDisponibles.length) {
-      reproducir();
-    } else {
-      window.speechSynthesis.onvoiceschanged = function() {
-        window.speechSynthesis.onvoiceschanged = null;
-        reproducir();
-      };
-      setTimeout(reproducir, 900);
-    }
-  } catch (e) {}
+function seleccionarTipo(tipo){
+ tipoActual=tipo;
+ document.getElementById('btnEntrada').classList.toggle('seleccionada',tipo==='ENTRADA');
+ document.getElementById('btnSalida').classList.toggle('seleccionada',tipo==='SALIDA');
+ mostrarMensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
 }
-
-async function abrirCamara() {
-  if (camaraActiva) return;
-  if (!window.isSecureContext && location.hostname !== "localhost") {
-    mostrarMensaje("Abre el sistema desde el enlace seguro https://", "error");
-    return;
-  }
-  if (!window.ZXingBrowser || !ZXingBrowser.BrowserQRCodeReader) {
-    mostrarMensaje("No se pudo cargar el lector QR. Comprueba tu conexión a internet y vuelve a intentar.", "error");
-    return;
-  }
-
-  const profesional = document.getElementById("profesional").value;
-  if (!profesional) {
-    mostrarMensaje("Primero selecciona el profesional responsable.", "error");
-    return;
-  }
-
-  botonAbrir.disabled = true;
-  estadoCamara.textContent = "Iniciando cámara...";
-  mostrarMensaje("Solicitando permiso para usar la cámara...", "");
-
-  try {
-    lectorQR = new ZXingBrowser.BrowserQRCodeReader();
-    const dispositivos = await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
-    if (!dispositivos || dispositivos.length === 0) {
-      throw new Error("No se encontró una cámara disponible en este dispositivo.");
-    }
-
-    let camara = dispositivos.find(d => /back|rear|environment|trasera|posterior/i.test(d.label));
-    if (!camara) camara = dispositivos[dispositivos.length - 1];
-
-    controlesCamara = await lectorQR.decodeFromVideoDevice(
-      camara.deviceId,
-      video,
-      (resultado, error) => {
-        if (resultado && resultado.getText) {
-          const textoQR = resultado.getText().trim();
-          if (textoQR) procesarCodigo(textoQR);
-        }
-      }
-    );
-
-    camaraActiva = true;
-    botonAbrir.disabled = true;
-    botonCerrar.disabled = false;
-    estadoCamara.textContent = "Cámara encendida. Enfoca el código QR.";
-    mostrarMensaje("Cámara lista. Acerca el código QR al recuadro.", "");
-  } catch (error) {
-    camaraActiva = false;
-    botonAbrir.disabled = false;
-    botonCerrar.disabled = true;
-    estadoCamara.textContent = "Cámara apagada";
-    mostrarMensaje("No se pudo abrir la cámara: " + (error && error.message ? error.message : error), "error");
-    try { if (controlesCamara && controlesCamara.stop) controlesCamara.stop(); } catch(e) {}
-    controlesCamara = null;
-  }
+function sonido(tipo){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')contextoAudio.resume();
+  const ahora=contextoAudio.currentTime,frecuencias=tipo==='exito'?[660,880]:(tipo==='duplicado'?[440,330]:[220,180]);
+  frecuencias.forEach((f,i)=>{const o=contextoAudio.createOscillator(),g=contextoAudio.createGain();o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,ahora+i*.18);g.gain.exponentialRampToValueAtTime(.16,ahora+i*.18+.025);
+   g.gain.exponentialRampToValueAtTime(.0001,ahora+i*.18+.15);o.connect(g);g.connect(contextoAudio.destination);o.start(ahora+i*.18);o.stop(ahora+i*.18+.16);});
+ }catch(e){console.log('Audio no disponible',e);}
 }
-
-function cerrarCamara() {
-  try {
-    if (controlesCamara && typeof controlesCamara.stop === "function") {
-      controlesCamara.stop();
-    }
-  } catch (e) {}
-  try {
-    if (video.srcObject) {
-      video.srcObject.getTracks().forEach(pista => pista.stop());
-      video.srcObject = null;
-    }
-  } catch (e) {}
-  controlesCamara = null;
-  camaraActiva = false;
-  botonAbrir.disabled = false;
-  botonCerrar.disabled = true;
-  estadoCamara.textContent = "Cámara apagada";
-  mostrarMensaje("Cámara cerrada.", "");
+function hablar(texto){
+ if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();
+ const voz=new SpeechSynthesisUtterance(texto);voz.lang='es-CO';voz.rate=.88;voz.pitch=1.08;voz.volume=1;
+ const voces=window.speechSynthesis.getVoices(),esp=voces.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));
+ const preferida=esp.find(v=>/female|mujer|paulina|monica|helena|lucia|sabina/i.test(v.name));
+ if(preferida)voz.voice=preferida;else if(esp.length)voz.voice=esp[0];window.speechSynthesis.speak(voz);
 }
-
-function procesarCodigo(codigo) {
-  const ahora = Date.now();
-  if (procesando) return;
-  if (codigo === ultimoCodigo && ahora - ultimoTiempo < 1800) return;
-  ultimoCodigo = codigo;
-  ultimoTiempo = ahora;
-  enviarRegistro(codigo);
-}
-
-function registrarManual() {
-  const codigo = document.getElementById("codigoManual").value.trim();
-  if (!codigo) {
-    mostrarMensaje("Escribe un código para registrar.", "error");
-    return;
-  }
-  procesarCodigo(codigo);
-  document.getElementById("codigoManual").value = "";
-}
-
-function enviarRegistro(codigo) {
-  const profesional = document.getElementById("profesional").value;
-  const modo = document.getElementById("modo").value;
-
-  if (!profesional) {
-    mostrarMensaje("Primero selecciona el profesional responsable.", "error");
-    return;
-  }
-
-  procesando = true;
-  mostrarMensaje("Registrando " + codigo + "...", "");
-
-  const callbackName = "ciempiesCallback" + (++secuenciaJSONP);
-  const parametros = new URLSearchParams({
-    accion: "registrar",
-    codigo: codigo,
-    tipo: tipoRegistro,
-    profesional: profesional,
-    modo: modo,
-    callback: callbackName
+async function iniciarCamara(){
+ if(!document.getElementById('profesional').value){mostrarMensaje('Primero selecciona el profesional responsable.','error');sonido('error');return;}
+ if(typeof ZXingBrowser==='undefined'){mostrarMensaje('No se pudo cargar ZXing. Revisa la conexión.','error');sonido('error');return;}
+ if(controlesCamara){mostrarMensaje('La cámara ya está funcionando.');return;}
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')await contextoAudio.resume();}
+  mostrarMensaje('Buscando la cámara...');lectorQR=new ZXingBrowser.BrowserQRCodeReader();
+  const dispositivos=await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();if(!dispositivos.length)throw new Error('No se encontró ninguna cámara disponible.');
+  const trasera=dispositivos.find(d=>/back|rear|environment|trasera|posterior/i.test(d.label)),dispositivo=trasera||dispositivos[dispositivos.length-1];
+  controlesCamara=await lectorQR.decodeFromVideoDevice(dispositivo.deviceId,document.getElementById('video'),(resultado,error)=>{
+   if(resultado&&!procesando){const codigo=resultado.getText(),ahora=Date.now();if(codigo===ultimoCodigo&&ahora-ultimoTiempo<1800)return;ultimoCodigo=codigo;ultimoTiempo=ahora;enviarRegistro(codigo);}
   });
-
-  const script = document.createElement("script");
-  let terminado = false;
-
-  const limpiar = () => {
-    if (terminado) return;
-    terminado = true;
-    procesando = false;
-    try { delete window[callbackName]; } catch(e) { window[callbackName] = undefined; }
-    if (script.parentNode) script.parentNode.removeChild(script);
-  };
-
-  window[callbackName] = function(respuesta) {
-    limpiar();
-    if (!respuesta) {
-      mostrarMensaje("El servidor no devolvió una respuesta.", "error");
-      return;
-    }
-    if (respuesta.correcto) {
-      const nombre = respuesta.nombre || codigo;
-      const accion = tipoRegistro === "ENTRADA" ? "Entrada registrada para" : "Salida registrada para";
-      mostrarMensaje("✅ " + (tipoRegistro === "ENTRADA" ? "ENTRADA REGISTRADA" : "SALIDA REGISTRADA") + "\n" + nombre, "exito");
-      hablar(accion + ". " + nombre);
-    } else if (respuesta.duplicado) {
-      mostrarMensaje("⚠️ REGISTRO DUPLICADO\n" + (respuesta.nombre || codigo) + "\nEste registro ya estaba guardado.", "duplicado");
-      hablar("Atención. Registro duplicado.");
-    } else {
-      mostrarMensaje("❌ " + (respuesta.error || "No se pudo registrar el código.") + "\nCódigo: " + codigo, "error");
-      hablar("No se pudo registrar.");
-    }
-  };
-
-  script.onerror = function() {
-    limpiar();
-    mostrarMensaje("No fue posible conectar con el servidor. Revisa la conexión e intenta nuevamente.", "error");
-  };
-
-  script.src = URL_APPS_SCRIPT + "?" + parametros.toString();
-  document.body.appendChild(script);
-
-  setTimeout(() => {
-    if (!terminado) {
-      limpiar();
-      mostrarMensaje("El servidor tardó demasiado en responder. Intenta nuevamente.", "error");
-    }
-  }, 15000);
+  mostrarMensaje('Cámara activa. Apunta al código QR del niño.');
+ }catch(error){controlesCamara=null;mostrarMensaje('No se pudo iniciar el lector: '+error.message,'error');sonido('error');}
 }
-
-document.getElementById("codigoManual").addEventListener("keydown", function(e) {
-  if (e.key === "Enter") registrarManual();
-});
-
-window.addEventListener("beforeunload", cerrarCamara);
+function detenerCamara(){
+ if(controlesCamara){controlesCamara.stop();controlesCamara=null;}
+ const video=document.getElementById('video');if(video.srcObject){video.srcObject.getTracks().forEach(p=>p.stop());video.srcObject=null;}
+ mostrarMensaje('Cámara cerrada.');
+}
+function registrarManual(){const codigo=document.getElementById('codigo').value.trim();if(!codigo){mostrarMensaje('Escribe el código del niño.','error');sonido('error');return;}enviarRegistro(codigo);}
+function enviarRegistro(codigo){
+ if(procesando)return;
+ const profesional=document.getElementById('profesional').value;
+ if(!profesional){mostrarMensaje('Selecciona el profesional responsable.','error');sonido('error');return;}
+ const esSafari=document.getElementById('tipoRegistro').value==='SAFARI';
+ procesando=true;mostrarMensaje('Registrando asistencia de '+codigo+'...');
+ const callback='respuestaCiemPies'+Date.now();
+ const datos={accion:esSafari?'registrarSafari':'registrar',codigo,profesional,modo:document.getElementById('modo').value,callback};
+ if(esSafari){datos.viajes541=document.getElementById('viajes541').value;datos.viajes542=document.getElementById('viajes542').value;}
+ else{datos.tipo=tipoActual;}
+ const parametros=new URLSearchParams(datos),script=document.createElement('script');script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
+ let terminado=false;
+ function limpiar(){if(terminado)return;terminado=true;procesando=false;delete window[callback];script.remove();}
+ window[callback]=function(respuesta){
+  if(respuesta&&respuesta.correcto){
+   let detalle=esSafari?('SAFARI\n541 · Ida al colegio: '+respuesta.viajes541+' viaje(s)\n542 · Regreso a casa: '+respuesta.viajes542+' viaje(s)'):
+    (respuesta.tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542');
+   mostrarMensaje('¡REGISTRO EXITOSO! ✓\n'+respuesta.nombre+'\n'+respuesta.codigo+'\n'+detalle+'\n'+(respuesta.hora||''),'exito');
+   sonido('exito');hablar('¡'+respuesta.nombre+' está registrado!');document.getElementById('codigo').value='';
+  }else if(respuesta&&respuesta.duplicado){
+   mostrarMensaje('¡ATENCIÓN! REGISTRO DUPLICADO\n'+(respuesta.nombre||codigo)+'\n'+(respuesta.error||'Este registro ya existe.'),'duplicado');
+   sonido('duplicado');hablar('¡Atención! '+(respuesta.nombre||'Este niño')+' ya tiene un registro.');
+  }else{
+   const error=respuesta&&respuesta.error?respuesta.error:'Respuesta no válida.';
+   mostrarMensaje('NO SE PUDO REGISTRAR\n'+error,'error');sonido('error');hablar('Atención. '+error);
+  }
+  limpiar();
+ };
+ script.onerror=function(){mostrarMensaje('Error de conexión con Google Apps Script.','error');sonido('error');limpiar();};
+ document.body.appendChild(script);
+ setTimeout(()=>{if(!terminado){mostrarMensaje('La solicitud tardó demasiado. Comprueba tu conexión e inténtalo nuevamente.','error');sonido('error');limpiar();}},15000);
+}
 </script>
 </body>
 </html>
