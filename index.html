@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ciempiés - Asistencia QR</title>
 
-https://unpkg.com/@zxing/browser@0.2.1
+<!-- CARGA DEL LECTOR QR -->
+<script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -42,6 +43,7 @@ select,input{
   width:100%;padding:14px;margin-top:12px;
   border:0;border-radius:10px;background:#267844;
   color:white;font-size:16px;font-weight:bold;
+  cursor:pointer;
 }
 .secundario{background:#69776e}
 #lector{
@@ -79,10 +81,10 @@ select,input{
 <label>Tipo de registro</label>
 
 <div class="botones">
+
 <button id="btnEntrada" class="ruta entrada seleccionada"
 onclick="seleccionarTipo('ENTRADA')">
 
-<!-- Gusanito con antenitas en la cabeza -->
 <svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="9" cy="30" r="8" fill="#b9edb8"/>
@@ -98,6 +100,7 @@ ENTRADA 541
 
 <button id="btnSalida" class="ruta salida"
 onclick="seleccionarTipo('SALIDA')">
+
 <svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="9" cy="30" r="8" fill="#c6e5ff"/>
@@ -110,13 +113,14 @@ onclick="seleccionarTipo('SALIDA')">
 </svg>
 SALIDA 542
 </button>
+
 </div>
 
 <div id="lector">
 <video id="video" playsinline></video>
 </div>
 
-<button class="accion" id="abrir" onclick="iniciarCamara()">
+<button class="accion" onclick="iniciarCamara()">
 ABRIR CÁMARA QR
 </button>
 
@@ -134,6 +138,7 @@ REGISTRAR CÓDIGO
 <div id="mensaje">Selecciona el profesional y el tipo de registro.</div>
 
 <div class="nota">Sistema de asistencia Ciempiés · 2026</div>
+
 </div>
 
 <script>
@@ -155,21 +160,26 @@ function mostrarMensaje(texto, correcto=false){
 
 function seleccionarTipo(tipo){
   tipoActual=tipo;
+
   document.getElementById('btnEntrada').classList.toggle(
     'seleccionada',tipo==='ENTRADA');
+
   document.getElementById('btnSalida').classList.toggle(
     'seleccionada',tipo==='SALIDA');
-  mostrarMensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
+
+  mostrarMensaje('Tipo seleccionado: '+
+    (tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
 }
 
 async function iniciarCamara(){
+
   if(!document.getElementById('profesional').value){
     mostrarMensaje('Primero selecciona el profesional responsable.');
     return;
   }
 
-  if(!window.ZXingBrowser){
-    mostrarMensaje('No se pudo cargar el lector QR. Comprueba tu conexión a internet.');
+  if(typeof ZXingBrowser==='undefined'){
+    mostrarMensaje('No se pudo cargar ZXing. Revisa la carga de la biblioteca.');
     return;
   }
 
@@ -179,11 +189,13 @@ async function iniciarCamara(){
   }
 
   try{
-    lectorQR=new ZXingBrowser.BrowserMultiFormatReader();
 
     mostrarMensaje('Buscando la cámara...');
 
-    const dispositivos=await lectorQR.listVideoInputDevices();
+    lectorQR=new ZXingBrowser.BrowserQRCodeReader();
+
+    const dispositivos=
+      await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
 
     if(!dispositivos.length){
       throw new Error('No se encontró ninguna cámara disponible.');
@@ -200,6 +212,7 @@ async function iniciarCamara(){
       document.getElementById('video'),
       (resultado,error)=>{
         if(resultado && !procesando){
+
           const codigo=resultado.getText();
           const ahora=Date.now();
 
@@ -209,6 +222,7 @@ async function iniciarCamara(){
 
           ultimoCodigo=codigo;
           ultimoTiempo=ahora;
+
           enviarRegistro(codigo);
         }
       }
@@ -217,18 +231,22 @@ async function iniciarCamara(){
     mostrarMensaje('Cámara activa. Apunta al código QR del niño.');
 
   }catch(error){
+
     controlesCamara=null;
+
     mostrarMensaje('No se pudo iniciar el lector: '+error.message);
   }
 }
 
 function detenerCamara(){
+
   if(controlesCamara){
     controlesCamara.stop();
     controlesCamara=null;
   }
 
   const video=document.getElementById('video');
+
   if(video.srcObject){
     video.srcObject.getTracks().forEach(p=>p.stop());
     video.srcObject=null;
@@ -238,15 +256,19 @@ function detenerCamara(){
 }
 
 function registrarManual(){
+
   const codigo=document.getElementById('codigo').value.trim();
+
   if(!codigo){
     mostrarMensaje('Escribe el código del niño.');
     return;
   }
+
   enviarRegistro(codigo);
 }
 
 function enviarRegistro(codigo){
+
   if(procesando)return;
 
   const profesional=document.getElementById('profesional').value;
@@ -257,9 +279,11 @@ function enviarRegistro(codigo){
   }
 
   procesando=true;
+
   mostrarMensaje('Registrando asistencia de '+codigo+'...');
 
   const callback='respuestaCiemPies'+Date.now();
+
   const parametros=new URLSearchParams({
     accion:'registrar',
     codigo:codigo,
@@ -269,20 +293,27 @@ function enviarRegistro(codigo){
   });
 
   const script=document.createElement('script');
+
   script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
 
   let terminado=false;
 
   function limpiar(){
+
     if(terminado)return;
+
     terminado=true;
     procesando=false;
+
     delete window[callback];
+
     script.remove();
   }
 
   window[callback]=function(respuesta){
+
     if(respuesta && respuesta.correcto){
+
       mostrarMensaje(
         '¡REGISTRO EXITOSO! ✓\n'+
         respuesta.nombre+'\n'+
@@ -291,28 +322,42 @@ function enviarRegistro(codigo){
         '\n'+respuesta.hora,
         true
       );
+
       document.getElementById('codigo').value='';
+
     }else{
+
       mostrarMensaje('No se pudo registrar: '+
-        (respuesta && respuesta.error ? respuesta.error:'Respuesta no válida.'));
+        (respuesta && respuesta.error ?
+        respuesta.error:'Respuesta no válida.'));
     }
+
     limpiar();
   };
 
   script.onerror=function(){
+
     mostrarMensaje('Error de conexión con Google Apps Script.');
+
     limpiar();
   };
 
   document.body.appendChild(script);
 
   setTimeout(()=>{
+
     if(!terminado){
-      mostrarMensaje('La solicitud tardó demasiado. Comprueba tu conexión e inténtalo nuevamente.');
+
+      mostrarMensaje(
+        'La solicitud tardó demasiado. Comprueba tu conexión e inténtalo nuevamente.'
+      );
+
       limpiar();
     }
+
   },15000);
 }
 </script>
+
 </body>
 </html>
