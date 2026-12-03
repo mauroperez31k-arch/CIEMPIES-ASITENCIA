@@ -34,7 +34,6 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 <div class="contenedor">
 <h1>🐛 CIEMPIÉS</h1>
 <div class="subtitulo">Sistema de asistencia QR</div>
-
 <label for="profesional">Profesional responsable</label>
 <select id="profesional">
 <option value="">Selecciona el profesional</option>
@@ -49,7 +48,6 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 <option value="PRUEBAS">MODO DE PRUEBAS (permite repetir)</option>
 <option value="OFICIAL">MODO OFICIAL (controla duplicados)</option>
 </select>
-
 <label>Tipo de registro</label>
 <div class="botones">
 <button id="btnEntrada" class="ruta entrada seleccionada" onclick="seleccionarTipo('ENTRADA')">
@@ -71,7 +69,6 @@ ENTRADA 541
 SALIDA 542
 </button>
 </div>
-
 <div id="lector"><video id="video" playsinline></video></div>
 <button class="accion" onclick="iniciarCamara()">ABRIR CÁMARA QR</button>
 <button class="accion secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
@@ -79,7 +76,6 @@ SALIDA 542
 <label for="codigo">Registro manual (si es necesario)</label>
 <input id="codigo" placeholder="Ejemplo: MAO 01">
 <button class="accion" onclick="registrarManual()">REGISTRAR CÓDIGO</button>
-
 <div id="mensaje">Selecciona el profesional y el tipo de registro.</div>
 <div class="nota">Sistema de asistencia Ciempiés · 2026</div>
 </div>
@@ -94,7 +90,6 @@ let procesando=false;
 let ultimoCodigo='';
 let ultimoTiempo=0;
 let contextoAudio=null;
-
 function mostrarMensaje(texto,estado='normal'){
   const caja=document.getElementById('mensaje');
   caja.textContent=texto;
@@ -150,6 +145,8 @@ async function iniciarCamara(){
     if(AC){if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')await contextoAudio.resume();}
     mostrarMensaje('Buscando la cámara...');
     lectorQR=new ZXingBrowser.BrowserQRCodeReader();
+    // Reduce la pausa entre intentos de lectura para detectar el QR más rápido.
+    lectorQR.timeBetweenDecodingAttempts=150;
     const dispositivos=await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
     if(!dispositivos.length)throw new Error('No se encontró ninguna cámara disponible.');
     const trasera=dispositivos.find(d=>/back|rear|environment|trasera|posterior/i.test(d.label));
