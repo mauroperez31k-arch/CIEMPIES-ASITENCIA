@@ -21,13 +21,18 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 .gusano{width:35px;height:35px;flex-shrink:0}
 .accion{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#267844;color:white;font-size:16px;font-weight:bold;cursor:pointer}
 .secundario{background:#69776e}
-#lector{width:100%;overflow:hidden;border-radius:12px;background:#17231b;margin-top:15px}
+.accion:disabled{opacity:.55;cursor:not-allowed}
+#lector{width:100%;overflow:hidden;border-radius:12px;background:#17231b;margin-top:15px;min-height:210px;display:flex;align-items:center;justify-content:center}
 #video{width:100%;display:block;max-height:360px;object-fit:cover}
 #mensaje{margin-top:16px;padding:18px;border-radius:12px;background:#edf5ee;text-align:center;white-space:pre-line;overflow-wrap:anywhere;font-size:20px;font-weight:bold;line-height:1.5;min-height:75px}
 #mensaje.exito{background:#d8f5df;color:#17652e}
 #mensaje.duplicado{background:#fff0c9;color:#815600}
 #mensaje.error{background:#ffe0e0;color:#9b2020}
 .nota{text-align:center;color:#829087;font-size:12px;margin-top:17px}
+.estado{text-align:center;font-size:14px;color:#53665a;margin-top:10px;min-height:20px}
+.manual{display:flex;gap:8px;margin-top:12px}
+.manual input{min-width:0}
+.manual button{width:auto;white-space:nowrap;margin:0;padding:12px}
 </style>
 </head>
 <body>
@@ -52,7 +57,7 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 
 <label>Tipo de registro</label>
 <div class="botones">
-<button id="btnEntrada" class="ruta entrada seleccionada" onclick="seleccionarTipo('ENTRADA')">
+<button id="btnEntrada" class="ruta entrada seleccionada" type="button" onclick="seleccionarTipo('ENTRADA')">
 <svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="9" cy="30" r="8" fill="#b9edb8"/><circle cx="19" cy="29" r="9" fill="#a8e7a7"/><circle cx="29" cy="28" r="10" fill="#91dc91"/><circle cx="37" cy="20" r="10" fill="#b8efb2"/>
@@ -61,7 +66,7 @@ select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px
 </svg>
 ENTRADA 541
 </button>
-<button id="btnSalida" class="ruta salida" onclick="seleccionarTipo('SALIDA')">
+<button id="btnSalida" class="ruta salida" type="button" onclick="seleccionarTipo('SALIDA')">
 <svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
 <path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="9" cy="30" r="8" fill="#c6e5ff"/><circle cx="19" cy="29" r="9" fill="#b4dcff"/><circle cx="29" cy="28" r="10" fill="#9dcefa"/><circle cx="37" cy="20" r="10" fill="#c9e6ff"/>
@@ -72,5 +77,237 @@ SALIDA 542
 </button>
 </div>
 
-<div id="lector"><video id="video" playsinline></video></div>
-<button class="accion"
+<div id="lector"><video id="video" playsinline muted></video></div>
+<button id="abrirCamara" class="accion" type="button" onclick="abrirCamara()">📷 ABRIR CÁMARA</button>
+<button id="cerrarCamara" class="accion secundario" type="button" onclick="cerrarCamara()" disabled>✖ CERRAR CÁMARA</button>
+<div id="estadoCamara" class="estado">Cámara apagada</div>
+
+<div class="manual">
+<input id="codigoManual" type="text" placeholder="O escribe el código (ej. MAO 01)" autocomplete="off">
+<button class="accion" type="button" onclick="registrarManual()">REGISTRAR</button>
+</div>
+
+<div id="mensaje">Selecciona el profesional y abre la cámara para comenzar.</div>
+<div class="nota">Sistema de asistencia Ciempiés</div>
+</div>
+
+<script>
+const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec";
+
+let tipoRegistro = "ENTRADA";
+let lectorQR = null;
+let controlesCamara = null;
+let camaraActiva = false;
+let procesando = false;
+let ultimoCodigo = "";
+let ultimoTiempo = 0;
+let secuenciaJSONP = 0;
+
+const video = document.getElementById("video");
+const mensaje = document.getElementById("mensaje");
+const estadoCamara = document.getElementById("estadoCamara");
+const botonAbrir = document.getElementById("abrirCamara");
+const botonCerrar = document.getElementById("cerrarCamara");
+
+function seleccionarTipo(tipo) {
+  tipoRegistro = tipo;
+  document.getElementById("btnEntrada").classList.toggle("seleccionada", tipo === "ENTRADA");
+  document.getElementById("btnSalida").classList.toggle("seleccionada", tipo === "SALIDA");
+  mostrarMensaje("Registro seleccionado: " + tipo, "");
+}
+
+function mostrarMensaje(texto, clase) {
+  mensaje.className = clase || "";
+  mensaje.textContent = texto;
+}
+
+function hablar(texto) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const voz = new SpeechSynthesisUtterance(texto);
+    voz.lang = "es-CO";
+    voz.rate = 0.95;
+    voz.pitch = 1.12;
+    const voces = window.speechSynthesis.getVoices();
+    const vozEspanol = voces.find(v => /es[-_]CO/i.test(v.lang)) ||
+                       voces.find(v => /^es/i.test(v.lang));
+    if (vozEspanol) voz.voice = vozEspanol;
+    window.speechSynthesis.speak(voz);
+  } catch (e) {}
+}
+
+async function abrirCamara() {
+  if (camaraActiva) return;
+  if (!window.isSecureContext && location.hostname !== "localhost") {
+    mostrarMensaje("Abre el sistema desde el enlace seguro https://", "error");
+    return;
+  }
+  if (!window.ZXingBrowser || !ZXingBrowser.BrowserQRCodeReader) {
+    mostrarMensaje("No se pudo cargar el lector QR. Comprueba tu conexión a internet y vuelve a intentar.", "error");
+    return;
+  }
+
+  const profesional = document.getElementById("profesional").value;
+  if (!profesional) {
+    mostrarMensaje("Primero selecciona el profesional responsable.", "error");
+    return;
+  }
+
+  botonAbrir.disabled = true;
+  estadoCamara.textContent = "Iniciando cámara...";
+  mostrarMensaje("Solicitando permiso para usar la cámara...", "");
+
+  try {
+    lectorQR = new ZXingBrowser.BrowserQRCodeReader();
+    const dispositivos = await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();
+    if (!dispositivos || dispositivos.length === 0) {
+      throw new Error("No se encontró una cámara disponible en este dispositivo.");
+    }
+
+    let camara = dispositivos.find(d => /back|rear|environment|trasera|posterior/i.test(d.label));
+    if (!camara) camara = dispositivos[dispositivos.length - 1];
+
+    controlesCamara = await lectorQR.decodeFromVideoDevice(
+      camara.deviceId,
+      video,
+      (resultado, error) => {
+        if (resultado && resultado.getText) {
+          const textoQR = resultado.getText().trim();
+          if (textoQR) procesarCodigo(textoQR);
+        }
+      }
+    );
+
+    camaraActiva = true;
+    botonAbrir.disabled = true;
+    botonCerrar.disabled = false;
+    estadoCamara.textContent = "Cámara encendida. Enfoca el código QR.";
+    mostrarMensaje("Cámara lista. Acerca el código QR al recuadro.", "");
+  } catch (error) {
+    camaraActiva = false;
+    botonAbrir.disabled = false;
+    botonCerrar.disabled = true;
+    estadoCamara.textContent = "Cámara apagada";
+    mostrarMensaje("No se pudo abrir la cámara: " + (error && error.message ? error.message : error), "error");
+    try { if (controlesCamara && controlesCamara.stop) controlesCamara.stop(); } catch(e) {}
+    controlesCamara = null;
+  }
+}
+
+function cerrarCamara() {
+  try {
+    if (controlesCamara && typeof controlesCamara.stop === "function") {
+      controlesCamara.stop();
+    }
+  } catch (e) {}
+  try {
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(pista => pista.stop());
+      video.srcObject = null;
+    }
+  } catch (e) {}
+  controlesCamara = null;
+  camaraActiva = false;
+  botonAbrir.disabled = false;
+  botonCerrar.disabled = true;
+  estadoCamara.textContent = "Cámara apagada";
+  mostrarMensaje("Cámara cerrada.", "");
+}
+
+function procesarCodigo(codigo) {
+  const ahora = Date.now();
+  if (procesando) return;
+  if (codigo === ultimoCodigo && ahora - ultimoTiempo < 1800) return;
+  ultimoCodigo = codigo;
+  ultimoTiempo = ahora;
+  enviarRegistro(codigo);
+}
+
+function registrarManual() {
+  const codigo = document.getElementById("codigoManual").value.trim();
+  if (!codigo) {
+    mostrarMensaje("Escribe un código para registrar.", "error");
+    return;
+  }
+  procesarCodigo(codigo);
+  document.getElementById("codigoManual").value = "";
+}
+
+function enviarRegistro(codigo) {
+  const profesional = document.getElementById("profesional").value;
+  const modo = document.getElementById("modo").value;
+
+  if (!profesional) {
+    mostrarMensaje("Primero selecciona el profesional responsable.", "error");
+    return;
+  }
+
+  procesando = true;
+  mostrarMensaje("Registrando " + codigo + "...", "");
+
+  const callbackName = "ciempiesCallback" + (++secuenciaJSONP);
+  const parametros = new URLSearchParams({
+    accion: "registrar",
+    codigo: codigo,
+    tipo: tipoRegistro,
+    profesional: profesional,
+    modo: modo,
+    callback: callbackName
+  });
+
+  const script = document.createElement("script");
+  let terminado = false;
+
+  const limpiar = () => {
+    if (terminado) return;
+    terminado = true;
+    procesando = false;
+    try { delete window[callbackName]; } catch(e) { window[callbackName] = undefined; }
+    if (script.parentNode) script.parentNode.removeChild(script);
+  };
+
+  window[callbackName] = function(respuesta) {
+    limpiar();
+    if (!respuesta) {
+      mostrarMensaje("El servidor no devolvió una respuesta.", "error");
+      return;
+    }
+    if (respuesta.correcto) {
+      const nombre = respuesta.nombre || codigo;
+      const accion = tipoRegistro === "ENTRADA" ? "Entrada registrada" : "Salida registrada";
+      mostrarMensaje("✅ " + accion + "\n" + nombre, "exito");
+      hablar(accion + ". " + nombre);
+    } else if (respuesta.duplicado) {
+      mostrarMensaje("⚠️ REGISTRO DUPLICADO\n" + (respuesta.nombre || codigo) + "\nEste registro ya estaba guardado.", "duplicado");
+      hablar("Atención. Registro duplicado.");
+    } else {
+      mostrarMensaje("❌ " + (respuesta.error || "No se pudo registrar el código.") + "\nCódigo: " + codigo, "error");
+      hablar("No se pudo registrar.");
+    }
+  };
+
+  script.onerror = function() {
+    limpiar();
+    mostrarMensaje("No fue posible conectar con el servidor. Revisa la conexión e intenta nuevamente.", "error");
+  };
+
+  script.src = URL_APPS_SCRIPT + "?" + parametros.toString();
+  document.body.appendChild(script);
+
+  setTimeout(() => {
+    if (!terminado) {
+      limpiar();
+      mostrarMensaje("El servidor tardó demasiado en responder. Intenta nuevamente.", "error");
+    }
+  }, 15000);
+}
+
+document.getElementById("codigoManual").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") registrarManual();
+});
+
+window.addEventListener("beforeunload", cerrarCamara);
+</script>
+</body>
+</html>
