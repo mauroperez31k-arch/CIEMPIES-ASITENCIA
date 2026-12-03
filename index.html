@@ -1,185 +1,242 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ciempiés - Asistencia QR</title>
-  <script src="https://unpkg.com/html5-qrcode"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f5f7;
-      margin: 0;
-      padding: 20px;
-      color: #263238;
-    }
-    .contenedor {
-      max-width: 500px;
-      margin: auto;
-      background: white;
-      padding: 22px;
-      border-radius: 15px;
-      box-shadow: 0 3px 12px #0002;
-    }
-    h1 { text-align: center; color: #176b50; }
-    label { display: block; margin-top: 15px; font-weight: bold; }
-    select, input, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 13px;
-      margin-top: 7px;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    select, input { border: 1px solid #bbb; }
-    button {
-      border: 0;
-      background: #176b50;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button.secundario { background: #455a64; }
-    #lector { margin-top: 18px; }
-    #mensaje {
-      margin-top: 15px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #eef3f3;
-      white-space: pre-line;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciempiés - Asistencia QR</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:18px;
+  font-family:Arial,sans-serif;
+  background:#f1f5f2;color:#24332b;
+}
+.contenedor{
+  max-width:480px;margin:auto;
+  background:white;padding:20px;
+  border-radius:18px;
+  box-shadow:0 3px 15px #0001;
+}
+h1{text-align:center;color:#247342;margin:5px 0}
+.subtitulo{text-align:center;color:#64756b;margin-bottom:22px}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+select,input{
+  width:100%;padding:13px;
+  border:1px solid #ccd6ce;border-radius:9px;
+  font-size:16px;background:white;
+}
+.botones{display:flex;gap:10px;margin-top:15px}
+.ruta{
+  flex:1;border:0;border-radius:10px;
+  padding:13px 5px;color:white;
+  font-size:15px;font-weight:bold;
+  cursor:pointer;white-space:nowrap;
+}
+.entrada{background:#239447}
+.salida{background:#2476ce}
+.ruta.seleccionada{outline:3px solid #263b2c;outline-offset:2px}
+button:disabled{opacity:.5}
+#lector{width:100%;margin-top:18px}
+.accion{
+  width:100%;padding:13px;margin-top:12px;
+  border:0;border-radius:9px;
+  background:#277746;color:white;
+  font-size:16px;font-weight:bold;
+}
+.secundario{background:#68766d}
+#mensaje{
+  margin-top:16px;padding:13px;
+  border-radius:9px;background:#edf5ee;
+  text-align:center;overflow-wrap:anywhere;
+}
+.nota{text-align:center;font-size:12px;color:#77847a;margin-top:15px}
+</style>
 </head>
+
 <body>
-  <div class="contenedor">
-    <h1>CIEMPIÉS</h1>
-    <p style="text-align:center">Sistema de asistencia QR</p>
+<div class="contenedor">
 
-    <label>Profesional responsable</label>
-    <select id="profesional">
-      <option value="">Seleccionar profesional</option>
-      <option>Mauricio Nova</option>
-      <option>Yeimy Rodríguez</option>
-      <option>Steven Herrera</option>
-      <option>Karen Moreno</option>
-    </select>
+<h1>🐛 CIEMPIÉS</h1>
+<div class="subtitulo">Sistema de asistencia QR</div>
 
-    <label>Tipo de registro</label>
-    <select id="tipo">
-      <option value="ENTRADA">ENTRADA</option>
-      <option value="SALIDA">SALIDA</option>
-    </select>
+<label for="profesional">Profesional responsable</label>
+<select id="profesional">
+<option value="">Selecciona el profesional</option>
+<option>Mauricio Nova</option>
+<option>Yeimy Rodríguez</option>
+<option>Steven Herrera</option>
+<option>Karen Moreno</option>
+</select>
 
-    <button onclick="iniciarCamara()">ABRIR CÁMARA QR</button>
-    <button class="secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
+<label>Tipo de registro</label>
+<div class="botones">
+<button id="btnEntrada" class="ruta entrada seleccionada"
+onclick="seleccionarTipo('ENTRADA')">🐛 ENTRADA 541</button>
+<button id="btnSalida" class="ruta salida"
+onclick="seleccionarTipo('SALIDA')">🐛 SALIDA 542</button>
+</div>
 
-    <div id="lector"></div>
+<div id="lector"></div>
 
-    <label>Registrar código manualmente</label>
-    <input id="codigo" placeholder="Ejemplo: MAO 01">
-    <button onclick="registrarManual()">REGISTRAR CÓDIGO</button>
+<button class="accion" id="abrir" onclick="iniciarCamara()">
+ABRIR CÁMARA QR
+</button>
 
-    <div id="mensaje">Sistema listo. Selecciona el profesional responsable.</div>
-  </div>
+<button class="accion secundario" onclick="detenerCamara()">
+CERRAR CÁMARA
+</button>
+
+<label for="codigo">Registro manual (si es necesario)</label>
+<input id="codigo" placeholder="Ejemplo: MAO 01">
+
+<button class="accion" onclick="registrarManual()">
+REGISTRAR CÓDIGO
+</button>
+
+<div id="mensaje">Selecciona el profesional y el tipo de registro.</div>
+
+<div class="nota">Sistema de asistencia Ciempiés · 2026</div>
+</div>
 
 <script>
 const URL_APPS_SCRIPT =
-"https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec";
+'https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec';
 
 let escaner = null;
+let tipoActual = 'ENTRADA';
 let procesando = false;
+let ultimoCodigo = '';
+let ultimoTiempo = 0;
 
-function mostrarMensaje(texto) {
-  document.getElementById("mensaje").textContent = texto;
+function mensaje(texto, correcto=false){
+  const caja=document.getElementById('mensaje');
+  caja.textContent=texto;
+  caja.style.background=correcto?'#e1f4e5':'#edf5ee';
 }
 
-function iniciarCamara() {
-  if (!document.getElementById("profesional").value) {
-    mostrarMensaje("Primero selecciona el profesional responsable.");
+function seleccionarTipo(tipo){
+  tipoActual=tipo;
+  document.getElementById('btnEntrada').classList.toggle(
+    'seleccionada',tipo==='ENTRADA');
+  document.getElementById('btnSalida').classList.toggle(
+    'seleccionada',tipo==='SALIDA');
+  mensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
+}
+
+function iniciarCamara(){
+  if(!document.getElementById('profesional').value){
+    mensaje('Primero selecciona el profesional responsable.');
     return;
   }
 
-  if (!escaner) {
-    escaner = new Html5Qrcode("lector");
+  if(!window.Html5Qrcode){
+    mensaje('No se pudo cargar el lector QR. Revisa tu conexión a internet.');
+    return;
   }
 
+  if(escaner && escaner.isScanning){
+    mensaje('La cámara ya está funcionando.');
+    return;
+  }
+
+  escaner=new Html5Qrcode('lector');
+  mensaje('Solicitando permiso para abrir la cámara...');
+
   escaner.start(
-    { facingMode: "environment" },
-    { fps: 10, qrbox: { width: 250, height: 250 } },
-    codigo => {
-      if (!procesando) {
-        procesando = true;
-        detenerCamara();
-        enviarRegistro(codigo);
-      }
+    {facingMode:'environment'},
+    {fps:10,qrbox:{width:240,height:240}},
+    codigo=>{
+      const ahora=Date.now();
+      if(procesando)return;
+      if(codigo===ultimoCodigo && ahora-ultimoTiempo<3000)return;
+
+      ultimoCodigo=codigo;
+      ultimoTiempo=ahora;
+      enviarRegistro(codigo);
     },
-    () => {}
-  ).catch(error => {
-    mostrarMensaje("No se pudo abrir la cámara: " + error);
+    ()=>{}
+  ).then(()=>{
+    mensaje('Cámara activa. Apunta al código QR del niño.');
+  }).catch(error=>{
+    mensaje('No se pudo abrir la cámara. Revisa los permisos del navegador.');
   });
 }
 
-function detenerCamara() {
-  if (escaner && escaner.isScanning) {
-    escaner.stop().catch(() => {});
+function detenerCamara(){
+  if(escaner && escaner.isScanning){
+    escaner.stop().then(()=>{
+      mensaje('Cámara cerrada.');
+    }).catch(()=>{
+      mensaje('No se pudo cerrar la cámara.');
+    });
   }
 }
 
-function registrarManual() {
-  const codigo = document.getElementById("codigo").value.trim();
-  if (!codigo) {
-    mostrarMensaje("Escribe el código del niño.");
+function registrarManual(){
+  const codigo=document.getElementById('codigo').value.trim();
+  if(!codigo){
+    mensaje('Escribe el código del niño.');
     return;
   }
   enviarRegistro(codigo);
 }
 
-function enviarRegistro(codigo) {
-  const tipo = document.getElementById("tipo").value;
-  const profesional = document.getElementById("profesional").value;
+function enviarRegistro(codigo){
+  if(procesando)return;
 
-  if (!profesional) {
-    procesando = false;
-    mostrarMensaje("Selecciona el profesional responsable.");
+  const profesional=document.getElementById('profesional').value;
+  if(!profesional){
+    mensaje('Selecciona el profesional responsable.');
     return;
   }
 
-  mostrarMensaje("Registrando asistencia...");
+  procesando=true;
+  mensaje('Registrando asistencia de '+codigo+'...');
 
-  const callback = "respuestaCiempiés";
-  const parametros = new URLSearchParams({
-    accion: "registrar",
-    codigo: codigo,
-    tipo: tipo,
-    profesional: profesional,
-    callback: callback
+  const callback='respuestaCiemPies';
+  const parametros=new URLSearchParams({
+    accion:'registrar',
+    codigo:codigo,
+    tipo:tipoActual,
+    profesional:profesional,
+    callback:callback
   });
 
-  window[callback] = function(respuesta) {
-    mostrarMensaje(
-      respuesta.correcto
-        ? "¡REGISTRO EXITOSO!\n" +
-          respuesta.nombre + "\n" +
-          respuesta.codigo + "\n" +
-          respuesta.tipo + "\n" +
-          respuesta.fecha + " - " + respuesta.hora
-        : "No se pudo registrar: " + respuesta.error
-    );
+  const anterior=document.getElementById('peticionQR');
+  if(anterior)anterior.remove();
 
-    document.getElementById("codigo").value = "";
-    procesando = false;
+  window[callback]=function(respuesta){
+    procesando=false;
+
+    if(respuesta && respuesta.correcto){
+      mensaje(
+        '¡REGISTRO EXITOSO! ✓\n'+
+        respuesta.nombre+'\n'+
+        respuesta.codigo+'\n'+
+        (respuesta.tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542')+
+        '\n'+respuesta.hora,
+        true
+      );
+      document.getElementById('codigo').value='';
+    }else{
+      mensaje('No se pudo registrar: '+
+        (respuesta && respuesta.error ? respuesta.error:'Respuesta no válida.'));
+    }
+
     delete window[callback];
+    const script=document.getElementById('peticionQR');
+    if(script)script.remove();
   };
 
-  const script = document.createElement("script");
-  script.src = URL_APPS_SCRIPT + "?" + parametros.toString();
-  script.onerror = function() {
-    mostrarMensaje("No se pudo conectar con el sistema de asistencia.");
-    procesando = false;
+  const script=document.createElement('script');
+  script.id='peticionQR';
+  script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
+  script.onerror=function(){
+    procesando=false;
+    mensaje('Error de conexión. Intenta nuevamente.');
     delete window[callback];
-    script.remove();
-  };
-  script.onload = function() {
     script.remove();
   };
   document.body.appendChild(script);
