@@ -4,54 +4,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ciempiés - Asistencia QR</title>
-<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
 body{
   margin:0;padding:18px;
   font-family:Arial,sans-serif;
-  background:#f1f5f2;color:#24332b;
+  background:#eff5f0;color:#26382d;
 }
 .contenedor{
-  max-width:480px;margin:auto;
-  background:white;padding:20px;
-  border-radius:18px;
-  box-shadow:0 3px 15px #0001;
+  max-width:480px;margin:auto;background:white;
+  padding:20px;border-radius:20px;
+  box-shadow:0 4px 18px #00000012;
 }
-h1{text-align:center;color:#247342;margin:5px 0}
-.subtitulo{text-align:center;color:#64756b;margin-bottom:22px}
-label{display:block;font-weight:bold;margin:15px 0 7px}
+h1{text-align:center;color:#247642;margin:5px 0}
+.subtitulo{text-align:center;color:#728078;margin-bottom:22px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
 select,input{
   width:100%;padding:13px;
-  border:1px solid #ccd6ce;border-radius:9px;
+  border:1px solid #ccd8cf;border-radius:10px;
   font-size:16px;background:white;
 }
-.botones{display:flex;gap:10px;margin-top:15px}
+.botones{display:flex;gap:12px;margin:18px 0}
 .ruta{
-  flex:1;border:0;border-radius:10px;
-  padding:13px 5px;color:white;
-  font-size:15px;font-weight:bold;
-  cursor:pointer;white-space:nowrap;
+  flex:1;display:flex;align-items:center;justify-content:center;
+  gap:5px;padding:12px 4px;border:0;border-radius:13px;
+  color:white;font-size:14px;font-weight:bold;
+  white-space:nowrap;cursor:pointer;
 }
-.entrada{background:#239447}
-.salida{background:#2476ce}
-.ruta.seleccionada{outline:3px solid #263b2c;outline-offset:2px}
-button:disabled{opacity:.5}
-#lector{width:100%;margin-top:18px}
+.entrada{background:#24954c}
+.salida{background:#2879cf}
+.ruta.seleccionada{outline:3px solid #344d3b;outline-offset:2px}
+.gusano{width:35px;height:35px;flex-shrink:0}
 .accion{
-  width:100%;padding:13px;margin-top:12px;
-  border:0;border-radius:9px;
-  background:#277746;color:white;
-  font-size:16px;font-weight:bold;
+  width:100%;padding:14px;margin-top:12px;
+  border:0;border-radius:10px;background:#267844;
+  color:white;font-size:16px;font-weight:bold;
 }
-.secundario{background:#68766d}
+.secundario{background:#69776e}
+#lector{
+  width:100%;overflow:hidden;border-radius:12px;
+  background:#17231b;margin-top:15px;
+}
+#video{
+  width:100%;display:block;max-height:360px;
+  object-fit:cover;
+}
 #mensaje{
-  margin-top:16px;padding:13px;
-  border-radius:9px;background:#edf5ee;
-  text-align:center;overflow-wrap:anywhere;
+  margin-top:16px;padding:14px;border-radius:10px;
+  background:#edf5ee;text-align:center;
+  white-space:pre-line;overflow-wrap:anywhere;
 }
-.nota{text-align:center;font-size:12px;color:#77847a;margin-top:15px}
+.nota{text-align:center;color:#829087;font-size:12px;margin-top:17px}
 </style>
 </head>
 
@@ -71,14 +77,44 @@ button:disabled{opacity:.5}
 </select>
 
 <label>Tipo de registro</label>
+
 <div class="botones">
 <button id="btnEntrada" class="ruta entrada seleccionada"
-onclick="seleccionarTipo('ENTRADA')">🐛 ENTRADA 541</button>
+onclick="seleccionarTipo('ENTRADA')">
+
+<!-- Gusanito con antenitas en la cabeza -->
+<svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="9" cy="30" r="8" fill="#b9edb8"/>
+<circle cx="19" cy="29" r="9" fill="#a8e7a7"/>
+<circle cx="29" cy="28" r="10" fill="#91dc91"/>
+<circle cx="37" cy="20" r="10" fill="#b8efb2"/>
+<circle cx="34" cy="17" r="1.7" fill="#24452a"/>
+<circle cx="41" cy="17" r="1.7" fill="#24452a"/>
+<path d="M35 23 Q38 26 41 23" fill="none" stroke="#24452a" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+ENTRADA 541
+</button>
+
 <button id="btnSalida" class="ruta salida"
-onclick="seleccionarTipo('SALIDA')">🐛 SALIDA 542</button>
+onclick="seleccionarTipo('SALIDA')">
+<svg class="gusano" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M31 12 Q27 3 31 2 M38 12 Q43 4 43 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="9" cy="30" r="8" fill="#c6e5ff"/>
+<circle cx="19" cy="29" r="9" fill="#b4dcff"/>
+<circle cx="29" cy="28" r="10" fill="#9dcefa"/>
+<circle cx="37" cy="20" r="10" fill="#c9e6ff"/>
+<circle cx="34" cy="17" r="1.7" fill="#24415e"/>
+<circle cx="41" cy="17" r="1.7" fill="#24415e"/>
+<path d="M35 23 Q38 26 41 23" fill="none" stroke="#24415e" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+SALIDA 542
+</button>
 </div>
 
-<div id="lector"></div>
+<div id="lector">
+<video id="video" playsinline></video>
+</div>
 
 <button class="accion" id="abrir" onclick="iniciarCamara()">
 ABRIR CÁMARA QR
@@ -104,16 +140,17 @@ REGISTRAR CÓDIGO
 const URL_APPS_SCRIPT =
 'https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec';
 
-let escaner = null;
+let lectorQR = null;
+let controlesCamara = null;
 let tipoActual = 'ENTRADA';
 let procesando = false;
 let ultimoCodigo = '';
 let ultimoTiempo = 0;
 
-function mensaje(texto, correcto=false){
+function mostrarMensaje(texto, correcto=false){
   const caja=document.getElementById('mensaje');
   caja.textContent=texto;
-  caja.style.background=correcto?'#e1f4e5':'#edf5ee';
+  caja.style.background=correcto?'#e2f5e6':'#edf5ee';
 }
 
 function seleccionarTipo(tipo){
@@ -122,62 +159,88 @@ function seleccionarTipo(tipo){
     'seleccionada',tipo==='ENTRADA');
   document.getElementById('btnSalida').classList.toggle(
     'seleccionada',tipo==='SALIDA');
-  mensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
+  mostrarMensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
 }
 
-function iniciarCamara(){
+async function iniciarCamara(){
   if(!document.getElementById('profesional').value){
-    mensaje('Primero selecciona el profesional responsable.');
+    mostrarMensaje('Primero selecciona el profesional responsable.');
     return;
   }
 
-  if(!window.Html5Qrcode){
-    mensaje('No se pudo cargar el lector QR. Revisa tu conexión a internet.');
+  if(!window.ZXingBrowser){
+    mostrarMensaje('No se pudo cargar el lector QR. Comprueba tu conexión a internet.');
     return;
   }
 
-  if(escaner && escaner.isScanning){
-    mensaje('La cámara ya está funcionando.');
+  if(controlesCamara){
+    mostrarMensaje('La cámara ya está funcionando.');
     return;
   }
 
-  escaner=new Html5Qrcode('lector');
-  mensaje('Solicitando permiso para abrir la cámara...');
+  try{
+    lectorQR=new ZXingBrowser.BrowserMultiFormatReader();
 
-  escaner.start(
-    {facingMode:'environment'},
-    {fps:10,qrbox:{width:240,height:240}},
-    codigo=>{
-      const ahora=Date.now();
-      if(procesando)return;
-      if(codigo===ultimoCodigo && ahora-ultimoTiempo<3000)return;
+    mostrarMensaje('Buscando la cámara...');
 
-      ultimoCodigo=codigo;
-      ultimoTiempo=ahora;
-      enviarRegistro(codigo);
-    },
-    ()=>{}
-  ).then(()=>{
-    mensaje('Cámara activa. Apunta al código QR del niño.');
-  }).catch(error=>{
-    mensaje('No se pudo abrir la cámara. Revisa los permisos del navegador.');
-  });
+    const dispositivos=await lectorQR.listVideoInputDevices();
+
+    if(!dispositivos.length){
+      throw new Error('No se encontró ninguna cámara disponible.');
+    }
+
+    const trasera=dispositivos.find(d=>
+      /back|rear|environment|trasera|posterior/i.test(d.label)
+    );
+
+    const dispositivo=trasera||dispositivos[dispositivos.length-1];
+
+    controlesCamara=await lectorQR.decodeFromVideoDevice(
+      dispositivo.deviceId,
+      document.getElementById('video'),
+      (resultado,error)=>{
+        if(resultado && !procesando){
+          const codigo=resultado.getText();
+          const ahora=Date.now();
+
+          if(codigo===ultimoCodigo && ahora-ultimoTiempo<8000){
+            return;
+          }
+
+          ultimoCodigo=codigo;
+          ultimoTiempo=ahora;
+          enviarRegistro(codigo);
+        }
+      }
+    );
+
+    mostrarMensaje('Cámara activa. Apunta al código QR del niño.');
+
+  }catch(error){
+    controlesCamara=null;
+    mostrarMensaje('No se pudo iniciar el lector: '+error.message);
+  }
 }
 
 function detenerCamara(){
-  if(escaner && escaner.isScanning){
-    escaner.stop().then(()=>{
-      mensaje('Cámara cerrada.');
-    }).catch(()=>{
-      mensaje('No se pudo cerrar la cámara.');
-    });
+  if(controlesCamara){
+    controlesCamara.stop();
+    controlesCamara=null;
   }
+
+  const video=document.getElementById('video');
+  if(video.srcObject){
+    video.srcObject.getTracks().forEach(p=>p.stop());
+    video.srcObject=null;
+  }
+
+  mostrarMensaje('Cámara cerrada.');
 }
 
 function registrarManual(){
   const codigo=document.getElementById('codigo').value.trim();
   if(!codigo){
-    mensaje('Escribe el código del niño.');
+    mostrarMensaje('Escribe el código del niño.');
     return;
   }
   enviarRegistro(codigo);
@@ -187,15 +250,16 @@ function enviarRegistro(codigo){
   if(procesando)return;
 
   const profesional=document.getElementById('profesional').value;
+
   if(!profesional){
-    mensaje('Selecciona el profesional responsable.');
+    mostrarMensaje('Selecciona el profesional responsable.');
     return;
   }
 
   procesando=true;
-  mensaje('Registrando asistencia de '+codigo+'...');
+  mostrarMensaje('Registrando asistencia de '+codigo+'...');
 
-  const callback='respuestaCiemPies';
+  const callback='respuestaCiemPies'+Date.now();
   const parametros=new URLSearchParams({
     accion:'registrar',
     codigo:codigo,
@@ -204,14 +268,22 @@ function enviarRegistro(codigo){
     callback:callback
   });
 
-  const anterior=document.getElementById('peticionQR');
-  if(anterior)anterior.remove();
+  const script=document.createElement('script');
+  script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
+
+  let terminado=false;
+
+  function limpiar(){
+    if(terminado)return;
+    terminado=true;
+    procesando=false;
+    delete window[callback];
+    script.remove();
+  }
 
   window[callback]=function(respuesta){
-    procesando=false;
-
     if(respuesta && respuesta.correcto){
-      mensaje(
+      mostrarMensaje(
         '¡REGISTRO EXITOSO! ✓\n'+
         respuesta.nombre+'\n'+
         respuesta.codigo+'\n'+
@@ -221,25 +293,25 @@ function enviarRegistro(codigo){
       );
       document.getElementById('codigo').value='';
     }else{
-      mensaje('No se pudo registrar: '+
+      mostrarMensaje('No se pudo registrar: '+
         (respuesta && respuesta.error ? respuesta.error:'Respuesta no válida.'));
     }
-
-    delete window[callback];
-    const script=document.getElementById('peticionQR');
-    if(script)script.remove();
+    limpiar();
   };
 
-  const script=document.createElement('script');
-  script.id='peticionQR';
-  script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
   script.onerror=function(){
-    procesando=false;
-    mensaje('Error de conexión. Intenta nuevamente.');
-    delete window[callback];
-    script.remove();
+    mostrarMensaje('Error de conexión con Google Apps Script.');
+    limpiar();
   };
+
   document.body.appendChild(script);
+
+  setTimeout(()=>{
+    if(!terminado){
+      mostrarMensaje('La solicitud tardó demasiado. Comprueba tu conexión e inténtalo nuevamente.');
+      limpiar();
+    }
+  },15000);
 }
 </script>
 </body>
