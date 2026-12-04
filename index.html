@@ -1,176 +1,35 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ciempiés - Asistencia QR</title>
 <script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#eff5f0;color:#26382d}
-.contenedor{max-width:480px;margin:auto;background:white;padding:20px;border-radius:20px;box-shadow:0 4px 18px #00000012}
-h1{text-align:center;color:#247642;margin:5px 0}.subtitulo{text-align:center;color:#728078;margin-bottom:22px}
-label{display:block;font-weight:bold;margin:16px 0 7px}
-select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px;font-size:16px;background:white}
-.botones{display:flex;gap:12px;margin:18px 0}
-.ruta{flex:1;padding:13px 5px;border:0;border-radius:13px;color:white;font-size:14px;font-weight:bold;cursor:pointer}
-.entrada{background:#24954c}.salida{background:#2879cf}.ruta.seleccionada{outline:3px solid #344d3b;outline-offset:2px}
-.accion{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#267844;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-.secundario{background:#69776e}
-#lector{width:100%;overflow:hidden;border-radius:12px;background:#17231b;margin-top:15px}
-#video{width:100%;display:block;max-height:360px;object-fit:cover}
-#mensaje{margin-top:16px;padding:18px;border-radius:12px;background:#edf5ee;text-align:center;white-space:pre-line;overflow-wrap:anywhere;font-size:20px;font-weight:bold;line-height:1.5;min-height:75px}
-#mensaje.exito{background:#d8f5df;color:#17652e}#mensaje.duplicado{background:#fff0c9;color:#815600}#mensaje.error{background:#ffe0e0;color:#9b2020}
-.nota{text-align:center;color:#829087;font-size:12px;margin-top:17px}
-.safari{display:none;padding:12px;background:#f0f7f1;border-radius:12px;margin-top:12px}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-</style>
-</head>
-<body>
-<div class="contenedor">
-<h1>🐛 CIEMPIÉS</h1>
-<div class="subtitulo">Sistema de asistencia QR</div>
-
-<label for="profesional">Profesional responsable</label>
-<select id="profesional">
-<option value="">Selecciona el profesional</option>
-<option>Mauricio Nova</option><option>Yeimy Rodríguez</option>
-<option>Steven Herrera</option><option>Karen Moreno</option>
-</select>
-
-<label for="modo">Modo de funcionamiento</label>
-<select id="modo">
-<option value="PRUEBAS">MODO DE PRUEBAS (permite repetir)</option>
-<option value="OFICIAL">MODO OFICIAL (controla duplicados)</option>
-</select>
-
-<label for="tipoRegistro">Tipo de registro</label>
-<select id="tipoRegistro" onchange="cambiarModalidad()">
-<option value="NORMAL">REGISTRO NORMAL</option>
-<option value="SAFARI">SAFARI</option>
-</select>
-
-<div id="normal">
-<div class="botones">
-<button id="btnEntrada" class="ruta entrada seleccionada" onclick="seleccionarTipo('ENTRADA')">ENTRADA 541</button>
-<button id="btnSalida" class="ruta salida" onclick="seleccionarTipo('SALIDA')">SALIDA 542</button>
-</div>
-</div>
-
-<div id="safari" class="safari">
-<strong>Configuración del SAFARI</strong>
-<div class="dos">
-<div>
-<label for="viajes541">541 · Ida al colegio</label>
-<select id="viajes541"><option value="1">1 viaje</option><option value="2">2 viajes</option></select>
-</div>
-<div>
-<label for="viajes542">542 · Regreso a casa</label>
-<select id="viajes542"><option value="1">1 viaje</option><option value="2">2 viajes</option></select>
-</div>
-</div>
-</div>
-
-<div id="lector"><video id="video" playsinline></video></div>
-<button class="accion" onclick="iniciarCamara()">ABRIR CÁMARA QR</button>
-<button class="accion secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
-
-<label for="codigo">Registro manual (si es necesario)</label>
-<input id="codigo" placeholder="Ejemplo: MAO 01">
-<button class="accion" onclick="registrarManual()">REGISTRAR CÓDIGO</button>
-<div id="mensaje">Selecciona el profesional y el tipo de registro.</div>
-<div class="nota">Sistema de asistencia Ciempiés · 2026</div>
-</div>
-
+*{box-sizing:border-box}body{margin:0;padding:18px;font-family:Arial,sans-serif;background:#eff5f0;color:#26382d}.contenedor{max-width:480px;margin:auto;background:white;padding:20px;border-radius:20px;box-shadow:0 4px 18px #00000012}h1{text-align:center;color:#247642;margin:5px 0}.subtitulo{text-align:center;color:#728078;margin-bottom:18px}label{display:block;font-weight:bold;margin:14px 0 7px}select,input{width:100%;padding:13px;border:1px solid #ccd8cf;border-radius:10px;font-size:16px;background:white}.fecha{background:#edf5ee;border-radius:12px;padding:12px;margin:12px 0;text-align:center}.fecha strong{display:block;color:#247642;font-size:22px;margin-top:4px}.botones{display:flex;gap:12px;margin:18px 0}.ruta{flex:1;padding:13px 5px;border:0;border-radius:13px;color:white;font-size:14px;font-weight:bold;cursor:pointer}.entrada{background:#24954c}.salida{background:#2879cf}.ruta.seleccionada{outline:3px solid #344d3b;outline-offset:2px}.accion{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#267844;color:white;font-size:16px;font-weight:bold;cursor:pointer}.secundario{background:#69776e}#lector{width:100%;overflow:hidden;border-radius:12px;background:#17231b;margin-top:15px}#video{width:100%;display:block;max-height:360px;object-fit:cover}#mensaje{margin-top:16px;padding:18px;border-radius:12px;background:#edf5ee;text-align:center;white-space:pre-line;overflow-wrap:anywhere;font-size:19px;font-weight:bold;line-height:1.5;min-height:75px}#mensaje.exito{background:#d8f5df;color:#17652e}#mensaje.duplicado{background:#fff0c9;color:#815600}#mensaje.error{background:#ffe0e0;color:#9b2020}.nota{text-align:center;color:#829087;font-size:12px;margin-top:17px}.panel{display:none;padding:12px;background:#f0f7f1;border-radius:12px;margin-top:12px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ayuda{font-size:12px;color:#68776d;margin-top:5px}
+</style></head><body><div class="contenedor">
+<h1>🐛 CIEMPIÉS</h1><div class="subtitulo">Sistema de asistencia QR</div>
+<div class="fecha">FECHA DE OPERACIÓN<strong id="fechaActual">Consultando fecha…</strong><span id="diaActual"></span></div>
+<label for="profesional">Profesional responsable</label><select id="profesional"><option value="">Selecciona el profesional</option><option>Mauricio Nova</option><option>Yeimy Rodríguez</option><option>Steven Herrera</option><option>Karen Moreno</option></select>
+<label for="modo">Modo de funcionamiento</label><select id="modo"><option value="PRUEBAS">MODO DE PRUEBAS (permite repetir)</option><option value="OFICIAL">MODO OFICIAL (controla duplicados)</option></select>
+<label for="tipoRegistro">Tipo de registro</label><select id="tipoRegistro" onchange="cambiarModalidad()"><option value="NORMAL">REGISTRO NORMAL</option><option value="SAFARI">SAFARI</option></select>
+<div id="normal"><div class="botones"><button id="btnEntrada" class="ruta entrada seleccionada" onclick="seleccionarTipo('ENTRADA')">ENTRADA 541</button><button id="btnSalida" class="ruta salida" onclick="seleccionarTipo('SALIDA')">SALIDA 542</button></div>
+<label for="acudienteNormal">Acudiente que entrega o recibe</label><select id="acudienteNormal"><option value="">Selecciona acudiente</option><option value="T1">T1</option><option value="T2">T2</option><option value="A1">A1</option><option value="A2">A2</option></select><div class="ayuda">Selecciona el código correspondiente antes de escanear.</div></div>
+<div id="safari" class="panel"><strong>Configuración del SAFARI</strong><div class="dos"><div><label for="viajes541">541 · Ida al colegio</label><select id="viajes541"><option value="1">1 viaje</option><option value="2">2 viajes</option></select><label for="acudiente541">Acudiente 541</label><select id="acudiente541"><option value="">Selecciona</option><option>T1</option><option>T2</option><option>A1</option><option>A2</option></select></div><div><label for="viajes542">542 · Regreso a casa</label><select id="viajes542"><option value="1">1 viaje</option><option value="2">2 viajes</option></select><label for="acudiente542">Acudiente 542</label><select id="acudiente542"><option value="">Selecciona</option><option>T1</option><option>T2</option><option>A1</option><option>A2</option></select></div></div><div class="ayuda">Puedes seleccionar un acudiente diferente para cada trayecto.</div></div>
+<div id="lector"><video id="video" playsinline></video></div><button class="accion" onclick="iniciarCamara()">ABRIR CÁMARA QR</button><button class="accion secundario" onclick="detenerCamara()">CERRAR CÁMARA</button>
+<label for="codigo">Registro manual (si es necesario)</label><input id="codigo" placeholder="Ejemplo: MAO 01"><button class="accion" onclick="registrarManual()">REGISTRAR CÓDIGO</button>
+<div id="mensaje">Selecciona el profesional, trayecto y acudiente.</div><div class="nota">Sistema de asistencia Ciempiés · 2026</div></div>
 <script>
-const URL_APPS_SCRIPT='https://script.google.com/macros/s/AKfycbwsDJ-uOIzkMskwNpKenlp72adGaNrwgCieCWM0n6Ie9QtFfVzkk6eAugOFmIRA3tvU/exec';
-let lectorQR=null, controlesCamara=null, tipoActual='ENTRADA', procesando=false, ultimoCodigo='', ultimoTiempo=0, contextoAudio=null;
-
-function mostrarMensaje(texto,estado='normal'){
- const caja=document.getElementById('mensaje');caja.textContent=texto;caja.className=estado;
-}
-function cambiarModalidad(){
- const safari=document.getElementById('tipoRegistro').value==='SAFARI';
- document.getElementById('normal').style.display=safari?'none':'block';
- document.getElementById('safari').style.display=safari?'block':'none';
- mostrarMensaje(safari?'Modo SAFARI seleccionado. Configura los viajes 541 y 542.':'Modo de registro normal seleccionado.');
-}
-function seleccionarTipo(tipo){
- tipoActual=tipo;
- document.getElementById('btnEntrada').classList.toggle('seleccionada',tipo==='ENTRADA');
- document.getElementById('btnSalida').classList.toggle('seleccionada',tipo==='SALIDA');
- mostrarMensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'));
-}
-function sonido(tipo){
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')contextoAudio.resume();
-  const ahora=contextoAudio.currentTime,frecuencias=tipo==='exito'?[660,880]:(tipo==='duplicado'?[440,330]:[220,180]);
-  frecuencias.forEach((f,i)=>{const o=contextoAudio.createOscillator(),g=contextoAudio.createGain();o.type='sine';o.frequency.value=f;
-   g.gain.setValueAtTime(.0001,ahora+i*.18);g.gain.exponentialRampToValueAtTime(.16,ahora+i*.18+.025);
-   g.gain.exponentialRampToValueAtTime(.0001,ahora+i*.18+.15);o.connect(g);g.connect(contextoAudio.destination);o.start(ahora+i*.18);o.stop(ahora+i*.18+.16);});
- }catch(e){console.log('Audio no disponible',e);}
-}
-function hablar(texto){
- if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();
- const voz=new SpeechSynthesisUtterance(texto);voz.lang='es-CO';voz.rate=.88;voz.pitch=1.08;voz.volume=1;
- const voces=window.speechSynthesis.getVoices(),esp=voces.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));
- const preferida=esp.find(v=>/female|mujer|paulina|monica|helena|lucia|sabina/i.test(v.name));
- if(preferida)voz.voice=preferida;else if(esp.length)voz.voice=esp[0];window.speechSynthesis.speak(voz);
-}
-async function iniciarCamara(){
- if(!document.getElementById('profesional').value){mostrarMensaje('Primero selecciona el profesional responsable.','error');sonido('error');return;}
- if(typeof ZXingBrowser==='undefined'){mostrarMensaje('No se pudo cargar ZXing. Revisa la conexión.','error');sonido('error');return;}
- if(controlesCamara){mostrarMensaje('La cámara ya está funcionando.');return;}
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')await contextoAudio.resume();}
-  mostrarMensaje('Buscando la cámara...');lectorQR=new ZXingBrowser.BrowserQRCodeReader();
-  const dispositivos=await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();if(!dispositivos.length)throw new Error('No se encontró ninguna cámara disponible.');
-  const trasera=dispositivos.find(d=>/back|rear|environment|trasera|posterior/i.test(d.label)),dispositivo=trasera||dispositivos[dispositivos.length-1];
-  controlesCamara=await lectorQR.decodeFromVideoDevice(dispositivo.deviceId,document.getElementById('video'),(resultado,error)=>{
-   if(resultado&&!procesando){const codigo=resultado.getText(),ahora=Date.now();if(codigo===ultimoCodigo&&ahora-ultimoTiempo<1800)return;ultimoCodigo=codigo;ultimoTiempo=ahora;enviarRegistro(codigo);}
-  });
-  mostrarMensaje('Cámara activa. Apunta al código QR del niño.');
- }catch(error){controlesCamara=null;mostrarMensaje('No se pudo iniciar el lector: '+error.message,'error');sonido('error');}
-}
-function detenerCamara(){
- if(controlesCamara){controlesCamara.stop();controlesCamara=null;}
- const video=document.getElementById('video');if(video.srcObject){video.srcObject.getTracks().forEach(p=>p.stop());video.srcObject=null;}
- mostrarMensaje('Cámara cerrada.');
-}
-function registrarManual(){const codigo=document.getElementById('codigo').value.trim();if(!codigo){mostrarMensaje('Escribe el código del niño.','error');sonido('error');return;}enviarRegistro(codigo);}
-function enviarRegistro(codigo){
- if(procesando)return;
- const profesional=document.getElementById('profesional').value;
- if(!profesional){mostrarMensaje('Selecciona el profesional responsable.','error');sonido('error');return;}
- const esSafari=document.getElementById('tipoRegistro').value==='SAFARI';
- procesando=true;mostrarMensaje('Registrando asistencia de '+codigo+'...');
- const callback='respuestaCiemPies'+Date.now();
- const datos={accion:esSafari?'registrarSafari':'registrar',codigo,profesional,modo:document.getElementById('modo').value,callback};
- if(esSafari){datos.viajes541=document.getElementById('viajes541').value;datos.viajes542=document.getElementById('viajes542').value;}
- else{datos.tipo=tipoActual;}
- const parametros=new URLSearchParams(datos),script=document.createElement('script');script.src=URL_APPS_SCRIPT+'?'+parametros.toString();
- let terminado=false;
- function limpiar(){if(terminado)return;terminado=true;procesando=false;delete window[callback];script.remove();}
- window[callback]=function(respuesta){
-  if(respuesta&&respuesta.correcto){
-   let detalle=esSafari?('SAFARI\n541 · Ida al colegio: '+respuesta.viajes541+' viaje(s)\n542 · Regreso a casa: '+respuesta.viajes542+' viaje(s)'):
-    (respuesta.tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542');
-   mostrarMensaje('¡REGISTRO EXITOSO! ✓\n'+respuesta.nombre+'\n'+respuesta.codigo+'\n'+detalle+'\n'+(respuesta.hora||''),'exito');
-   sonido('exito');hablar('¡'+respuesta.nombre+' está registrado!');document.getElementById('codigo').value='';
-  }else if(respuesta&&respuesta.duplicado){
-   mostrarMensaje('¡ATENCIÓN! REGISTRO DUPLICADO\n'+(respuesta.nombre||codigo)+'\n'+(respuesta.error||'Este registro ya existe.'),'duplicado');
-   sonido('duplicado');hablar('¡Atención! '+(respuesta.nombre||'Este niño')+' ya tiene un registro.');
-  }else{
-   const error=respuesta&&respuesta.error?respuesta.error:'Respuesta no válida.';
-   mostrarMensaje('NO SE PUDO REGISTRAR\n'+error,'error');sonido('error');hablar('Atención. '+error);
-  }
-  limpiar();
- };
- script.onerror=function(){mostrarMensaje('Error de conexión con Google Apps Script.','error');sonido('error');limpiar();};
- document.body.appendChild(script);
- setTimeout(()=>{if(!terminado){mostrarMensaje('La solicitud tardó demasiado. Comprueba tu conexión e inténtalo nuevamente.','error');sonido('error');limpiar();}},15000);
-}
-</script>
-</body>
-</html>
+const URL_APPS_SCRIPT='PEGAR_AQUI_URL_NUEVA_DE_APPS_SCRIPT';
+let lectorQR=null,controlesCamara=null,tipoActual='ENTRADA',procesando=false,ultimoCodigo='',ultimoTiempo=0,contextoAudio=null;
+function fechaBogota(){const ahora=new Date(),op={timeZone:'America/Bogota',day:'2-digit',month:'2-digit',year:'numeric'},dia={timeZone:'America/Bogota',weekday:'long',day:'numeric',month:'long',year:'numeric'};document.getElementById('fechaActual').textContent=new Intl.DateTimeFormat('es-CO',op).format(ahora);document.getElementById('diaActual').textContent=new Intl.DateTimeFormat('es-CO',dia).format(ahora)}fechaBogota();
+function mostrarMensaje(texto,estado='normal'){const caja=document.getElementById('mensaje');caja.textContent=texto;caja.className=estado}
+function cambiarModalidad(){const safari=document.getElementById('tipoRegistro').value==='SAFARI';document.getElementById('normal').style.display=safari?'none':'block';document.getElementById('safari').style.display=safari?'block':'none';mostrarMensaje(safari?'Modo SAFARI. Configura los viajes y acudientes de ambos trayectos.':'Modo de registro normal seleccionado.')}
+function seleccionarTipo(tipo){tipoActual=tipo;document.getElementById('btnEntrada').classList.toggle('seleccionada',tipo==='ENTRADA');document.getElementById('btnSalida').classList.toggle('seleccionada',tipo==='SALIDA');mostrarMensaje('Tipo seleccionado: '+(tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542'))}
+function sonido(tipo){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')contextoAudio.resume();const ahora=contextoAudio.currentTime,fs=tipo==='exito'?[660,880]:tipo==='duplicado'?[440,330]:[220,180];fs.forEach((f,i)=>{const o=contextoAudio.createOscillator(),g=contextoAudio.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ahora+i*.18);g.gain.exponentialRampToValueAtTime(.16,ahora+i*.18+.025);g.gain.exponentialRampToValueAtTime(.0001,ahora+i*.18+.15);o.connect(g);g.connect(contextoAudio.destination);o.start(ahora+i*.18);o.stop(ahora+i*.18+.16)})}catch(e){console.log(e)}}
+function hablar(texto){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const voz=new SpeechSynthesisUtterance(texto);voz.lang='es-CO';voz.rate=.88;voz.pitch=1.08;const esp= speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('es'));if(esp.length)voz.voice=esp[0];speechSynthesis.speak(voz)}
+async function iniciarCamara(){if(!validarAntesDeEscanear())return;if(typeof ZXingBrowser==='undefined'){mostrarMensaje('No se pudo cargar ZXing. Revisa la conexión.','error');sonido('error');return}if(controlesCamara){mostrarMensaje('La cámara ya está funcionando.');return}try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!contextoAudio)contextoAudio=new AC();if(contextoAudio.state==='suspended')await contextoAudio.resume()}mostrarMensaje('Buscando la cámara...');lectorQR=new ZXingBrowser.BrowserQRCodeReader();const ds=await ZXingBrowser.BrowserCodeReader.listVideoInputDevices();if(!ds.length)throw Error('No se encontró ninguna cámara disponible.');const d=ds.find(x=>/back|rear|environment|trasera|posterior/i.test(x.label))||ds[ds.length-1];controlesCamara=await lectorQR.decodeFromVideoDevice(d.deviceId,document.getElementById('video'),(r)=>{if(r&&!procesando){const c=r.getText(),n=Date.now();if(c===ultimoCodigo&&n-ultimoTiempo<1800)return;ultimoCodigo=c;ultimoTiempo=n;enviarRegistro(c)}});mostrarMensaje('Cámara activa. Apunta al código QR del niño.')}catch(e){controlesCamara=null;mostrarMensaje('No se pudo iniciar el lector: '+e.message,'error');sonido('error')}}
+function detenerCamara(){if(controlesCamara){controlesCamara.stop();controlesCamara=null}const v=document.getElementById('video');if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}mostrarMensaje('Cámara cerrada.')}
+function validarAntesDeEscanear(){if(!document.getElementById('profesional').value){mostrarMensaje('Primero selecciona el profesional responsable.','error');sonido('error');return false}const safari=document.getElementById('tipoRegistro').value==='SAFARI';if(safari){if(!document.getElementById('acudiente541').value||!document.getElementById('acudiente542').value){mostrarMensaje('Selecciona el acudiente del 541 y del 542.','error');sonido('error');return false}}else if(!document.getElementById('acudienteNormal').value){mostrarMensaje('Selecciona el acudiente correspondiente a este trayecto.','error');sonido('error');return false}return true}
+function registrarManual(){const c=document.getElementById('codigo').value.trim();if(!c){mostrarMensaje('Escribe el código del niño.','error');sonido('error');return}enviarRegistro(c)}
+function enviarRegistro(codigo){if(procesando)return;if(!validarAntesDeEscanear())return;if(URL_APPS_SCRIPT.includes('PEGAR_AQUI')){mostrarMensaje('La interfaz está preparada, pero falta conectar la nueva URL de Apps Script. No se envió ningún registro.','error');return}const profesional=document.getElementById('profesional').value,safari=document.getElementById('tipoRegistro').value==='SAFARI';procesando=true;mostrarMensaje('Registrando asistencia de '+codigo+'...');const callback='respuestaCiemPies'+Date.now(),datos={accion:safari?'registrarSafari':'registrar',codigo,profesional,modo:document.getElementById('modo').value,callback};if(safari){datos.viajes541=document.getElementById('viajes541').value;datos.viajes542=document.getElementById('viajes542').value;datos.acudiente541=document.getElementById('acudiente541').value;datos.acudiente542=document.getElementById('acudiente542').value}else{datos.tipo=tipoActual;datos.acudiente=document.getElementById('acudienteNormal').value}const script=document.createElement('script');script.src=URL_APPS_SCRIPT+'?'+new URLSearchParams(datos);let fin=false;function limpiar(){if(fin)return;fin=true;procesando=false;delete window[callback];script.remove()}window[callback]=r=>{if(r&&r.correcto){const det=safari?'SAFARI\n541: '+r.viajes541+' viaje(s) · '+datos.acudiente541+'\n542: '+r.viajes542+' viaje(s) · '+datos.acudiente542:(r.tipo==='ENTRADA'?'ENTRADA 541':'SALIDA 542')+' · '+datos.acudiente;mostrarMensaje('¡REGISTRO EXITOSO! ✓\n'+r.nombre+'\n'+r.codigo+'\n'+det+'\n'+(r.hora||''),'exito');sonido('exito');hablar(r.nombre+' está registrado');document.getElementById('codigo').value=''}else{const err=r&&r.error?r.error:'Respuesta no válida.';mostrarMensaje((r&&r.duplicado?'REGISTRO DUPLICADO\n':'NO SE PUDO REGISTRAR\n')+err,r&&r.duplicado?'duplicado':'error');sonido(r&&r.duplicado?'duplicado':'error');hablar(err)}limpiar()};script.onerror=()=>{mostrarMensaje('Error de conexión con Google Apps Script.','error');sonido('error');limpiar()};document.body.appendChild(script);setTimeout(()=>{if(!fin){mostrarMensaje('La solicitud tardó demasiado. Comprueba la conexión.','error');sonido('error');limpiar()}},15000)}
+</script></body></html>
